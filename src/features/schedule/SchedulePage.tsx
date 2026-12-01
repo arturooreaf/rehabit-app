@@ -1,12 +1,10 @@
-import { AppLayout } from "@/shared/layouts/AppLayout";
-
 function SchedulePage() {
   return (
-    <AppLayout>
+    <div>
       <title>Schedule · Rehabit</title>
 
       <h1>Today's appointments</h1>
-    </AppLayout>
+    </div>
   );
 }
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   SidebarProvider,
   Sidebar,
@@ -8,13 +8,22 @@ import {
   SidebarMenuItem,
   SidebarMenu,
   SidebarContent,
+  SidebarFooter,
 } from "@/shared/components/ui/sidebar";
 import { Activity, CalendarDays } from "lucide-react";
+import { useAuthStore } from "@/features/auth/auth.store";
+import { LogOut } from "lucide-react";
 interface AppLayoutProps {
   children: ReactNode;
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
+  const logout = useAuthStore((state) => state.logout);
+  const navigate = useNavigate();
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
   return (
     <SidebarProvider>
       <Sidebar>
@@ -36,6 +45,12 @@ export function AppLayout({ children }: AppLayoutProps) {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
+        <SidebarFooter>
+          <SidebarMenuButton type="button" onClick={handleLogout}>
+            <LogOut> </LogOut>
+            Log out
+          </SidebarMenuButton>
+        </SidebarFooter>
       </Sidebar>
       <main>{children}</main>
     </SidebarProvider>
