@@ -3,6 +3,7 @@ import LoginPage from "@/features/auth/LoginPage";
 import RegisterPage from "@/features/auth/RegisterPage";
 import SchedulePage from "@/features/schedule/SchedulePage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
+import { AppLayout } from "@/app/AppLayout";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
@@ -11,7 +12,9 @@ export const router = createBrowserRouter([
     path: "/schedule",
     element: (
       <RequireAuth>
-        <SchedulePage />{" "}
+        <AppLayout>
+          <SchedulePage />
+        </AppLayout>
       </RequireAuth>
     ),
   },
