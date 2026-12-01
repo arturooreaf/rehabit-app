@@ -11,6 +11,7 @@ interface AuthState {
   token: string | null;
   login: (email: string, password: string) => Promise<boolean>;
   register: (name: string, email: string, password: string) => Promise<RegisterOutcome>;
+  logout: () => void;
 }
 
 export const useAuthStore = create<AuthState>()((set) => ({
@@ -34,5 +35,8 @@ export const useAuthStore = create<AuthState>()((set) => ({
       }
       return "failed";
     }
+  },
+  logout: () => {
+    set({ token: null });
   },
 }));
