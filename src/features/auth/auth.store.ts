@@ -15,7 +15,7 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>()((set) => ({
-  token: null,
+  token: localStorage.getItem("token"),
   login: async (email, password) => {
     try {
       const result = await loginRequest(email, password);
