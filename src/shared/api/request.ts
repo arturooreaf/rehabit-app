@@ -1,5 +1,8 @@
 import { env } from "@/shared/config/env";
 export async function request(path: string) {
-  const response = await fetch(`${env.VITE_API_URL}${path}`);
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${env.VITE_API_URL}${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   return response;
 }
