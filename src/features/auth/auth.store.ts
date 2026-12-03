@@ -20,6 +20,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
     try {
       const result = await loginRequest(email, password);
       set({ token: result.token });
+      localStorage.setItem("token", result.token);
       return true;
     } catch {
       return false;
