@@ -11,3 +11,4 @@ export async function getPatients() {
   const response = await request("/patients");
   return z.array(PatientSchema).parse(await response.json());
 }
+export type Patient = z.infer<typeof PatientSchema>;
