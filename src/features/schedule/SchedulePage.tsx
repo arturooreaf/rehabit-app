@@ -13,7 +13,7 @@ function SchedulePage() {
 
       <h1>Today's appointments</h1>
       {isLoading && <p>Loading…</p>}
-      {appointments.length === 0 && <p>No appointments today</p>}
+      {!isLoading && appointments.length === 0 && <p>No appointments today</p>}
       <ul>
         {appointments.map((appointment) => (
           <li key={appointment.id}>
