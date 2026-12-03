@@ -208,6 +208,8 @@ El frontend **traduce el `code`**; no enseña el `message` a la persona usuaria.
 
 ## 6. Sesión y rutas
 
+> ⚠️ **Cambio (2026-12-03):** el JWT se guarda en `localStorage`, no solo en memoria. Ver [ADR 0001](adr/0001-jwt-en-localstorage.md). Lo que esta sección dice de la cookie `httpOnly` queda como mejora futura.
+
 **En una frase:** la sesión es una máquina de estados (`step`) y cada página dice en qué estados se puede ver.
 
 ### 6.1 Tokens

@@ -64,7 +64,7 @@ React 19 · TypeScript 6 `strict` · Vite 8 + React Compiler · react-router-dom
 
 ## Requisitos que no se negocian
 
-- **El access token vive solo en memoria.** Nunca en `localStorage` ni en `sessionStorage`. El refresh token va en una cookie `httpOnly` del backend.
+- **El JWT se guarda en `localStorage`** (decisión del responsable técnico, ver `docs/adr/0001-jwt-en-localstorage.md`). Por eso: nunca `dangerouslySetInnerHTML`, nunca `console.log` del token, al recibir un 401 se borra, y todas las llamadas protegidas pasan por un único `fetch` que añade `Authorization: Bearer`. Nada más de la sesión ni datos de pacientes en `localStorage`.
 - **Nada de `any`.**
 - **Ningún texto visible escrito directamente en un `.tsx`.** Todo va en `src/shared/i18n/locales/es/*.json`.
 - **Accesibilidad:** `button` para acciones, `Link` para navegar, cada input con su `label`, y todo usable con teclado.
