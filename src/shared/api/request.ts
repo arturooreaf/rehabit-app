@@ -5,6 +5,9 @@ export async function request(path: string) {
   const response = await fetch(`${env.VITE_API_URL}${path}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (response.status === 401) localStorage.removeItem("token");
+  if (response.status === 401) {
+    localStorage.removeItem("token");
+    window.location.assign("/login");
+  }
   return response;
 }
