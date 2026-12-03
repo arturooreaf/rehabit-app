@@ -65,7 +65,7 @@ src/
 
 ## Security decisions
 
-- The access token lives **in memory only**, never in `localStorage`.
+- The JWT is stored in `localStorage` so the session survives a reload (see [ADR 0001](docs/adr/0001-jwt-en-localstorage.md)). It expires in 1 hour, is cleared on a 401, and the app never renders raw HTML.
 - No secrets in `VITE_*` variables: they end up in the browser.
 - The UI uses clearly fake demo data. No real patient data.
 
