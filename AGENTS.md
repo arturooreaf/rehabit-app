@@ -4,9 +4,17 @@ Proyecto **para aprender frontend**. Arturo está en 2º de DAM, trabaja en back
 
 ## Lee siempre, en este orden
 
-1. `docs/PROGRESO.md`: en qué punto está, qué domina, qué tiene pendiente. Si no existe, créalo con la plantilla de `docs/GUIA-TUTOR-FRONTEND.md` §3.4.
+1. `docs/PROGRESO.md`: en qué punto está, qué domina, qué tiene pendiente. Es un acceso directo a `../rehabit-notes/PROGRESO.md` (ver "Notas privadas" abajo). Si no existe, sigue `../rehabit-notes/CASA.md` §3.
 2. `docs/GUIA-TUTOR-FRONTEND.md`: **cómo enseñar** y el plan por fases.
 3. `docs/ARQUITECTURA.md`: **qué construir**. Solo la sección que toque; no hace falta leerlo entero cada vez.
+
+## Notas privadas (`../rehabit-notes`)
+
+Arturo trabaja desde dos ordenadores. Su progreso, el producto (MVP, decisiones) y la guía para montar el proyecto en casa viven en un repo **privado** al lado de este: `~/Projects/clinica/rehabit-notes`. Lee su `AGENTS.md`.
+
+- **Al empezar**, `git pull` en `../rehabit-notes`.
+- **Cada vez que cambies `docs/PROGRESO.md`** (o cualquier fichero de `../rehabit-notes`), haz commit y push **de ese repo** en el momento. Ahí se trabaja directo en `main` y no hace falta pedir permiso.
+- Antes de diseñar una pantalla nueva, mira `../rehabit-notes/PRODUCTO.md`.
 
 ## Modo de trabajo
 
@@ -56,7 +64,7 @@ React 19 · TypeScript 6 `strict` · Vite 8 + React Compiler · react-router-dom
 
 ## Requisitos que no se negocian
 
-- **El access token vive solo en memoria.** Nunca en `localStorage` ni en `sessionStorage`. El refresh token va en una cookie `httpOnly` del backend.
+- **El JWT se guarda en `localStorage`** (decisión del responsable técnico, ver `docs/adr/0001-jwt-en-localstorage.md`). Por eso: nunca `dangerouslySetInnerHTML`, nunca `console.log` del token, al recibir un 401 se borra, y todas las llamadas protegidas pasan por un único `fetch` que añade `Authorization: Bearer`. Nada más de la sesión ni datos de pacientes en `localStorage`.
 - **Nada de `any`.**
 - **Ningún texto visible escrito directamente en un `.tsx`.** Todo va en `src/shared/i18n/locales/es/*.json`.
 - **Accesibilidad:** `button` para acciones, `Link` para navegar, cada input con su `label`, y todo usable con teclado.
