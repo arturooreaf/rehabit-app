@@ -13,8 +13,6 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 
-const LOADING_ROWS = 5;
-
 function getInitials(fullName: string): string {
   const words = fullName.split(" ");
   const first = words[0]?.[0] ?? "";
@@ -31,6 +29,7 @@ function PatientsPage() {
     loadPatients();
   }, [loadPatients]);
 
+  const loadingRows = 5;
   const isEmpty = !isLoading && patients.length === 0;
 
   return (
@@ -65,7 +64,7 @@ function PatientsPage() {
               </TableHeader>
               <TableBody>
                 {isLoading
-                  ? Array.from({ length: LOADING_ROWS }, (_, index) => (
+                  ? Array.from({ length: loadingRows }, (_, index) => (
                       <TableRow key={index}>
                         <TableCell>
                           <Skeleton className="h-8 w-48" />
