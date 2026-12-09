@@ -47,3 +47,10 @@ export async function register(name: string, email: string, password: string) {
 
   return RegisterResponseSchema.parse(await response.json());
 }
+
+export async function logout(): Promise<void> {
+  await fetch(`${env.VITE_API_URL}/auth/logout`, {
+    method: "POST",
+    credentials: "include",
+  });
+}

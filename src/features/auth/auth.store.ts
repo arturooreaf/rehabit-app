@@ -2,6 +2,7 @@ import { create } from "zustand";
 import {
   EmailAlreadyRegisteredError,
   login as loginRequest,
+  logout as logoutRequest,
   register as registerRequest,
 } from "@/features/auth/auth.service";
 
@@ -40,5 +41,8 @@ export const useAuthStore = create<AuthState>()((set) => ({
   logout: () => {
     set({ token: null });
     localStorage.removeItem("token");
+    // Closing the session on the server is a bonus: if the API is down, the
+    // user is still logged out here and the session dies when it expires.
+    logoutRequest().catch(() => {});
   },
 }));
