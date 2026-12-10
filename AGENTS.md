@@ -1,6 +1,6 @@
 # Engineering rules - rehabit-app
 
-Frontend of Rehabit, the online schedule for a physiotherapy clinic. It talks to [clinica-api](https://github.com/arturooreaf/clinica-api). These are the rules any contributor, human or tool, follows in this repository.
+Frontend of Rehabit, the online schedule for a physiotherapy clinic. It talks to [rehabit-api](https://github.com/arturooreaf/rehabit-api). These are the rules any contributor, human or tool, follows in this repository.
 
 Architecture in detail: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md). Decisions: [`docs/adr/`](docs/adr/).
 
