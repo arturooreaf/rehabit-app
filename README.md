@@ -8,7 +8,7 @@
 
 **Rehabit is the online schedule for a physiotherapy clinic**: physios see their day at a glance, manage their patients and keep track of each treatment.
 
-This repository is the web client. The backend is [clinica-api](https://github.com/arturooreaf/clinica-api), a REST API built with Node.js, Express and PostgreSQL.
+This repository is the web client. The backend is [rehabit-api](https://github.com/arturooreaf/rehabit-api), a REST API built with Node.js, Express and PostgreSQL.
 
 ---
 
@@ -52,7 +52,7 @@ Version **0.2.0**, working towards the first usable release (MVP).
 The code is organized **by feature**, and dependencies point one way only: `app/ → features/ → shared/`.
 
 ```
-SchedulePage.tsx  →  schedule.store.ts  →  schedule.service.ts  →  clinica-api
+SchedulePage.tsx  →  schedule.store.ts  →  schedule.service.ts  →  rehabit-api
    (renders)           (state)              (fetch + zod)
 ```
 
@@ -83,7 +83,7 @@ More detail in [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
 ## Getting started
 
-**Requirements:** Node.js 24 and [clinica-api](https://github.com/arturooreaf/clinica-api) running on `http://localhost:3000`.
+**Requirements:** Node.js 24 and [rehabit-api](https://github.com/arturooreaf/rehabit-api) running on `http://localhost:3000`.
 
 ```bash
 git clone https://github.com/arturooreaf/rehabit-app.git
@@ -99,7 +99,7 @@ Open `http://localhost:5173`.
 
 | Variable       | Example                 | Description             |
 | -------------- | ----------------------- | ----------------------- |
-| `VITE_API_URL` | `http://localhost:3000` | Base URL of clinica-api |
+| `VITE_API_URL` | `http://localhost:3000` | Base URL of rehabit-api |
 
 ## Scripts
 
