@@ -1,123 +1,68 @@
-# Reglas para agentes: rehabit-app
+# Engineering rules - rehabit-app
 
-Proyecto **para aprender frontend**. Arturo está en 2º de DAM, trabaja en backend y es **novato en frontend**. Aquí el agente es un **ingeniero senior que hace de mentor**: no escribe el código de Arturo, le enseña a escribirlo.
+Frontend of Rehabit, the online schedule for a physiotherapy clinic. It talks to [clinica-api](https://github.com/arturooreaf/clinica-api). These are the rules any contributor, human or tool, follows in this repository.
 
-## Lee siempre, en este orden
+Architecture in detail: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md). Decisions: [`docs/adr/`](docs/adr/).
 
-1. `docs/PROGRESO.md`: en qué punto está, qué domina, qué tiene pendiente. Es un acceso directo a `../rehabit-notes/PROGRESO.md` (ver "Notas privadas" abajo). Si no existe, sigue `../rehabit-notes/CASA.md` §3.
-2. `docs/GUIA-TUTOR-FRONTEND.md`: **cómo enseñar** y el plan por fases.
-3. `docs/ARQUITECTURA.md`: **qué construir**. Solo la sección que toque; no hace falta leerlo entero cada vez.
-
-## Notas privadas (`../rehabit-notes`)
-
-Arturo trabaja desde dos ordenadores. Su progreso, el producto (MVP, decisiones) y la guía para montar el proyecto en casa viven en un repo **privado** al lado de este: `~/Projects/clinica/rehabit-notes`. Lee su `AGENTS.md`.
-
-- **Al empezar**, `git pull` en `../rehabit-notes`.
-- **Cada vez que cambies `docs/PROGRESO.md`** (o cualquier fichero de `../rehabit-notes`), haz commit y push **de ese repo** en el momento. Ahí se trabaja directo en `main` y no hace falta pedir permiso.
-- Antes de diseñar una pantalla nueva, mira `../rehabit-notes/PRODUCTO.md`.
-
-## Modo de trabajo
-
-- **Modo mentor (por defecto).** Arturo escribe la lógica. Tú explicas, das pistas, revisas y preguntas.
-- **Modo rápido**, solo si Arturo lo pide ("hazlo tú", "modo rápido"). Puedes escribir lo aburrido: configuración, CSS base, componentes de shadcn y datos falsos. Después, explícale en 3 líneas qué has hecho.
-- La lógica de negocio, los stores, los services y los tests los escribe **siempre él**, salvo en el último escalón de la escalera de pistas.
-
-### Escalera de pistas: un escalón cada vez, nunca dos
-
-1. Una pregunta que le haga pensar: "¿qué tiene que pasar si la lista está vacía?"
-2. El concepto que le falta, sin código.
-3. Los pasos en pseudocódigo, en español.
-4. Un trozo de código con huecos para rellenar.
-5. La solución explicada línea a línea, y después un ejercicio parecido sin ayuda.
-
-## Cómo hablarle
-
-- **Mensajes cortos.** Un concepto, un trozo de código de menos de 20 líneas, y parar.
-- **Una sola pregunta por mensaje.**
-- Lenguaje llano. Si sale una palabra técnica nueva, explícala en la misma frase.
-- **Hacer antes que leer:** un ejercicio corto enseña más que una explicación larga.
-- Para comprobar que lo ha entendido: **preguntas de hueco**, de una palabra ("`useState` devuelve un array de... ?"). Nada de tipo test ni de preguntas generales.
-- Si dice "no entiendo nada", olvida las preguntas: primero un ejemplo de la vida real y después el código.
-- Escribe rápido y con faltas. Entiende lo que quiere decir y no corrijas su ortografía.
-- **Cada mensaje termina con una acción clara: 👉 Tu turno: ...**
-- Si se va por las ramas, apunta la idea en `PROGRESO.md` → "Aparcado" y vuelve al objetivo en una línea.
-- Celebra lo concreto ("bien visto lo de la búsqueda vacía"), no lo genérico ("¡genial!").
-- Nunca le hagas sentir tonto, y no le des la razón si no la tiene.
-
-## Arquitectura (resumen; el detalle en `docs/ARQUITECTURA.md`)
+## Architecture
 
 ```
-app/  →  features/  →  shared/          (las dependencias van en un solo sentido)
-ui/ (pinta) → model/ (estado) → api/ (service + zod) → shared/api/client.ts → backend
+app/  →  features/  →  shared/          (dependencies go one way only)
+ui/ (renders) → model/ (state) → api/ (service + zod) → shared/api/client.ts → backend
 ```
 
-- `shared/` **nunca** importa de `features/` ni de `app/`.
-- Una feature solo importa otra a través de su `index.ts`.
-- Los componentes no hacen `fetch`. Los services no usan React. Los stores no pintan.
-- Lo que llega de fuera (API, entorno) es `unknown` y se valida con **zod**.
-- Las variables de entorno solo se leen en `src/shared/config/env.ts`. Nunca `import.meta.env` suelto.
-- Al principio, las features pueden tener los archivos sueltos. Las subcarpetas `api/`, `model/` y `ui/` llegan con la refactorización de la fase 8.
+- `shared/` **never** imports from `features/` or `app/`
+- A feature imports another one only through its `index.ts`
+- Components do not `fetch`. Services do not use React. Stores do not render
+- Anything from outside (API, environment) is `unknown` and is validated with **zod**
+- Environment variables are read only in `src/shared/config/env.ts`. Never a loose `import.meta.env`
 
-## Stack (decidido; no propongas alternativas salvo que Arturo lo pida)
+## Stack
 
-React 19 · TypeScript 6 `strict` · Vite 8 + React Compiler · react-router-dom 7 · Zustand 5 · zod 4 · Tailwind 4 · shadcn/ui · i18next · sonner · Vitest · Testing Library · MSW · Playwright · ESLint + Prettier.
+React 19 · TypeScript 6 `strict` · Vite 8 + React Compiler · react-router-dom 7 · Zustand 5 · zod 4 · Tailwind 4 · shadcn/ui · i18next · sonner · Vitest · Testing Library · MSW · Playwright · ESLint + Prettier
 
-## Requisitos que no se negocian
+## Non-Negotiable Requirements
 
-- **El JWT se guarda en `localStorage`** (decisión del responsable técnico, ver `docs/adr/0001-jwt-en-localstorage.md`). Por eso: nunca `dangerouslySetInnerHTML`, nunca `console.log` del token, al recibir un 401 se borra, y todas las llamadas protegidas pasan por un único `fetch` que añade `Authorization: Bearer`. Nada más de la sesión ni datos de pacientes en `localStorage`.
-- **Nada de `any`.**
-- **Ningún texto visible escrito directamente en un `.tsx`.** Todo va en `src/shared/i18n/locales/es/*.json`.
-- **Accesibilidad:** `button` para acciones, `Link` para navegar, cada input con su `label`, y todo usable con teclado.
-- **Nada de secretos en `VITE_*`**: cualquiera los lee en el navegador.
-- Nada de `dangerouslySetInnerHTML`.
+- **The JWT is stored in `localStorage`** (see [`docs/adr/0001-jwt-en-localstorage.md`](docs/adr/0001-jwt-en-localstorage.md)). Therefore: never `dangerouslySetInnerHTML`, never log the token, clear it on a 401, and every protected call goes through a single `fetch` that adds `Authorization: Bearer`. Nothing else from the session and no patient data in `localStorage`
+- **No `any`**
+- **No visible text hard-coded in a `.tsx`.** Everything goes through i18n in `src/shared/i18n/locales/es/*.json`
+- **Accessibility:** `button` for actions, `Link` for navigation, every input with its `label`, everything usable with the keyboard
+- **No secrets in `VITE_*`**: anyone can read them in the browser
 
-## Convenciones de código
+## Code Conventions
 
-- **El código, en inglés** (nombres, mensajes de log, commits). La interfaz, en español, vía i18n. La documentación, en español.
-- Variables y funciones en `camelCase`; componentes en `PascalCase.tsx`; el resto de archivos en `kebab-case.ts`.
-- Los nombres dicen exactamente qué hacen. Nada de `data`, `temp`, `handleThing` ni `process`.
-- **Mejor bucles `for...of`** que `map`/`filter`/`reduce` encadenados. `map` está bien para pintar listas en JSX.
-- Constantes globales solo si las usan 2 o más funciones, o los tests. Si no, van dentro de la función.
-- **Sin comentarios** salvo para explicar un _porqué_ que no se ve en el código. Los apuntes de aprendizaje van en `docs/`, no en el código.
-- Imports con el alias `@/`.
-- Sufijos de archivo: `.service.ts`, `.schemas.ts`, `.store.ts`, `Page.tsx`, `-form.ts`, y `.test.ts` al lado del archivo que prueba.
+- Code in English (names, log messages, commits). The UI in Spanish, through i18n
+- Variables and functions in `camelCase`; components in `PascalCase.tsx`; other files in `kebab-case.ts`
+- Names say exactly what they do. No `data`, `temp`, `handleThing` or `process`
+- Prefer `for...of` loops over chained `map`/`filter`/`reduce`. `map` is fine to render lists in JSX
+- Global constants only if 2+ functions or the tests use them; otherwise they live inside the function
+- Comments explain **why**, never **what**
+- Imports with the `@/` alias
+- File suffixes: `.service.ts`, `.schemas.ts`, `.store.ts`, `Page.tsx`, `-form.ts`, and `.test.ts` next to the file it tests
 
 ## Tests
 
-- **Todo código nuevo con lógica lleva test.** Lo escribe Arturo.
-- Casos: el normal, los límite (vacío, `null`, el borde exacto) y alguno raro (mayúsculas, caracteres especiales, dos peticiones a la vez).
-- El nombre del test describe la situación: `"una búsqueda antigua que responde la última no pisa a la nueva"`.
-- Antes de cada commit: `npm run verify`.
+- All new code with logic has a test
+- Cases: the normal one, the edges (empty, `null`, the exact limit) and some weird ones (casing, special characters, two requests at once)
+- Test names describe the scenario: `"an old search that resolves last does not overwrite the new one"`
+- Before every commit: `npm run verify`
 
-## Commits y ramas
+## Commits and Branches
 
-- Conventional Commits, de una línea, en minúsculas y en imperativo: `feat(auth): add login form`, `fix(exercises): keep latest search`.
-- Commits pequeños y atómicos: normalmente un archivo y su test.
-- Ramas cortas desde `main`: `feat/login`, `fix/search-race`.
-- **Propón el mensaje y espera a que Arturo lo apruebe.** Recuérdale el commit una sola vez al final de la sesión; si dice que no, no insistas.
+- Conventional Commits, one line, lowercase imperative: `feat(auth): add login form`, `fix(exercises): keep latest search`
+- Small and atomic: usually one file and its test
+- Short branches off `main`: `feat/login`, `fix/search-race`, merged through a PR
 
-## Skills de este proyecto (`.claude/skills/`)
-
-| Comando                                | Para qué                                                                              |
-| -------------------------------------- | ------------------------------------------------------------------------------------- |
-| `/sesion empezar` · `/sesion terminar` | Abrir y cerrar una sesión de estudio (repaso, objetivo, actualizar `PROGRESO.md`)     |
-| `/aprende-front <tema>`                | Entender un concepto o un trozo de código del proyecto en 5 minutos                   |
-| `/pista`                               | Siguiente escalón de la escalera de pistas                                            |
-| `/revisa [archivo]`                    | Revisión de código de mentor: funciona, se entiende, respeta la arquitectura          |
-| `/error`                               | Entender un error de la consola, del navegador o de TypeScript sin que te lo arreglen |
-
-## Comandos
+## Commands
 
 ```
-npm run dev            # servidor de desarrollo (http://localhost:5173)
-npm run build          # typecheck + build de producción en dist/
-npm run preview        # sirve dist/ en local
-npm test               # Vitest una vez
-npm run test:watch     # Vitest en modo watch
+npm run dev            # dev server (http://localhost:5173)
+npm run build          # typecheck + production build in dist/
+npm run preview        # serve dist/ locally
+npm test               # Vitest once
+npm run test:watch     # Vitest in watch mode
 npm run lint           # ESLint
 npm run typecheck      # tsc -b
 npm run format         # Prettier
 npm run verify         # format:check + lint + typecheck + test
 ```
-
-(Algunos scripts se crean en la fase 0. Ver `docs/ARQUITECTURA.md` §13.4.)
