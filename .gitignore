@@ -25,5 +25,3 @@ dist-ssr
 *.sw?
 
 .env
-# Personal learning log (stays local)
-docs/PROGRESO.md
