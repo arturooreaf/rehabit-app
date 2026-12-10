@@ -6,72 +6,84 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Status](https://img.shields.io/badge/status-in_progress-orange?style=flat-square)
 
-The **online schedule for a physiotherapy clinic**: appointments, patients and treatment sessions in one place.
+**Rehabit is the online schedule for a physiotherapy clinic**: physios see their day at a glance, manage their patients and keep track of each treatment.
 
-This is the frontend. It talks to [clinica-api](https://github.com/arturooreaf/clinica-api), a REST API built with Node.js, Express and PostgreSQL.
+This repository is the web client. The backend is [rehabit-api](https://github.com/arturooreaf/rehabit-api), a REST API built with Node.js, Express and PostgreSQL.
 
 ---
 
+## Status
+
+Version **0.2.0**, working towards the first usable release (MVP).
+
+| Area                        | State          |
+| --------------------------- | -------------- |
+| Sign in and registration    | ✅ Done        |
+| Protected routes and layout | ✅ Done        |
+| Daily schedule              | 🟡 Demo data   |
+| Revocable sessions          | 🔄 In progress |
+| Patients                    | 🔄 In progress |
+| Create and cancel bookings  | ⏳ Planned     |
+| Responsive layout           | ⏳ Planned     |
+
 ## Features
 
-**Done**
-
-- **Login** against the real API, with loading and error states.
-- **Brand layout**: split screen with an animated panel that hides on small screens.
-- **Accessible animations**: they respect the "reduce motion" system setting.
-
-**Next**
-
-- Routing (`/login`, `/register`, `/agenda`, `/patients`) with protected pages.
-- Registration.
-- Daily schedule of appointments.
-- Patient list and treatment sessions.
+- **Sign in and registration** against the real API, with loading, validation and error states.
+- **Protected routes**: private pages redirect to `/login` when there is no session.
+- **App layout** with a sidebar and log out.
+- **Daily schedule** of appointments, with loading and empty states.
+- **Accessible animations** that respect the system "reduce motion" setting.
 
 ## Tech stack
 
-| Technology                  | Purpose                                     |
-| --------------------------- | ------------------------------------------- |
-| **React 19 + TypeScript**   | UI with static typing (strict mode)         |
-| **Vite 8 + React Compiler** | Dev server, build and automatic memoization |
-| **Tailwind CSS 4**          | Styling with utility classes                |
-| **shadcn/ui**               | Accessible components (Radix UI)            |
-| **Zustand**                 | Global state (session)                      |
-| **zod**                     | Validation of API responses and env vars    |
-| **ESLint + Prettier**       | Linting and formatting                      |
-| **Vitest**                  | Tests                                       |
+| Technology                  | Purpose                                            |
+| --------------------------- | -------------------------------------------------- |
+| **React 19 + TypeScript**   | UI with static typing (strict mode)                |
+| **Vite 8 + React Compiler** | Dev server, build and automatic memoization        |
+| **react-router-dom 7**      | Routing and protected pages                        |
+| **Zustand**                 | Client state (session, schedule)                   |
+| **zod**                     | Validation of API responses and environment config |
+| **Tailwind CSS 4**          | Styling with utility classes                       |
+| **shadcn/ui**               | Accessible components built on Radix UI            |
+| **ESLint + Prettier**       | Linting and formatting                             |
 
 ## Architecture
 
-The code is organized **by feature**. Each feature has three layers, and each layer only talks to the next one:
+The code is organized **by feature**, and dependencies point one way only: `app/ → features/ → shared/`.
 
 ```
-LoginPage.tsx  →  auth.store.ts  →  auth.service.ts  →  clinica-api
-  (renders)        (state)           (fetch + zod)
+SchedulePage.tsx  →  schedule.store.ts  →  schedule.service.ts  →  rehabit-api
+   (renders)           (state)              (fetch + zod)
 ```
 
 ```
 src/
+├── app/                   router and app layout
 ├── features/
-│   └── auth/              # login: page, store and service
+│   ├── auth/              sign in, registration, route guard
+│   └── schedule/          daily schedule
 └── shared/
-    ├── components/ui/     # shadcn/ui components
-    ├── config/env.ts      # the only file that reads env vars (validated with zod)
-    ├── layouts/           # page frames (AuthLayout)
+    ├── components/ui/     shadcn/ui components
+    ├── config/env.ts      the only file that reads env vars, validated with zod
+    ├── hooks/
+    ├── layouts/           page frames (AuthLayout)
     └── lib/
 ```
 
 - Components never call `fetch`; services never use React.
-- Everything that comes from outside (API responses, env vars) is validated with zod.
+- Everything that comes from outside (API responses, env vars) is validated with zod before it is used.
+
+More detail in [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
 ## Security decisions
 
-- The JWT is stored in `localStorage` so the session survives a reload (see [ADR 0001](docs/adr/0001-jwt-en-localstorage.md)). It expires in 1 hour, is cleared on a 401, and the app never renders raw HTML.
-- No secrets in `VITE_*` variables: they end up in the browser.
-- The UI uses clearly fake demo data. No real patient data.
+- **Token storage:** the access token is kept in `localStorage` so the session survives a reload (being wired up together with revocable sessions). The trade-offs and the mitigations (no raw HTML rendering, the token is never logged and is cleared on a 401) are recorded in [ADR 0001](docs/adr/0001-jwt-en-localstorage.md).
+- **No secrets in `VITE_*` variables**: anything with that prefix ends up in the browser.
+- **Demo data only**: the UI never shows real patient data.
 
 ## Getting started
 
-**Requirements:** Node.js 24 and [clinica-api](https://github.com/arturooreaf/clinica-api) running on `http://localhost:3000`.
+**Requirements:** Node.js 24 and [rehabit-api](https://github.com/arturooreaf/rehabit-api) running on `http://localhost:3000`.
 
 ```bash
 git clone https://github.com/arturooreaf/rehabit-app.git
@@ -87,7 +99,7 @@ Open `http://localhost:5173`.
 
 | Variable       | Example                 | Description             |
 | -------------- | ----------------------- | ----------------------- |
-| `VITE_API_URL` | `http://localhost:3000` | Base URL of clinica-api |
+| `VITE_API_URL` | `http://localhost:3000` | Base URL of rehabit-api |
 
 ## Scripts
 
@@ -95,8 +107,15 @@ Open `http://localhost:5173`.
 | ------------------- | ----------------------------------------- |
 | `npm run dev`       | Dev server on port 5173                   |
 | `npm run build`     | Typecheck and production build in `dist/` |
+| `npm run preview`   | Serve the production build locally        |
 | `npm run lint`      | ESLint                                    |
 | `npm run format`    | Prettier                                  |
 | `npm run typecheck` | TypeScript                                |
 | `npm test`          | Vitest                                    |
 | `npm run verify`    | Format check, lint, typecheck and tests   |
+
+## Documentation
+
+- [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): layers, folder rules and conventions.
+- [`docs/adr/`](docs/adr/): architecture decision records.
+- [`AGENTS.md`](AGENTS.md): engineering rules for contributors.
