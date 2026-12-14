@@ -5,6 +5,7 @@ import {
   logout as logoutRequest,
   register as registerRequest,
 } from "@/features/auth/auth.service";
+import { clearToken, getToken, setToken, subscribeToToken } from "@/shared/auth/token-storage";
 
 export type RegisterOutcome = "registered" | "email_taken" | "failed";
 
@@ -15,13 +16,12 @@ interface AuthState {
   logout: () => void;
 }
 
-export const useAuthStore = create<AuthState>()((set) => ({
-  token: localStorage.getItem("token"),
+export const useAuthStore = create<AuthState>()(() => ({
+  token: getToken(),
   login: async (email, password) => {
     try {
       const result = await loginRequest(email, password);
-      set({ token: result.token });
-      localStorage.setItem("token", result.token);
+      setToken(result.token);
       return true;
     } catch {
       return false;
@@ -39,9 +39,14 @@ export const useAuthStore = create<AuthState>()((set) => ({
     }
   },
   logout: () => {
-    set({ token: null });
-    localStorage.removeItem("token");
+    clearToken();
     // Revoke the session in the api too, or a stolen refresh cookie would keep working
     void logoutRequest();
   },
 }));
+
+// The token also changes outside the store (a refresh, an expired session,
+// another tab), so the store follows the storage instead of keeping its own copy
+subscribeToToken((token) => {
+  useAuthStore.setState({ token });
+});
