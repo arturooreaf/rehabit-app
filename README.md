@@ -4,6 +4,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite_8-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+[![CI](https://github.com/arturooreaf/rehabit-app/actions/workflows/ci.yml/badge.svg)](https://github.com/arturooreaf/rehabit-app/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/status-in_progress-orange?style=flat-square)
 
 **Rehabit is the online schedule for a physiotherapy clinic**: physios see their day at a glance, manage their patients and keep track of each treatment.
