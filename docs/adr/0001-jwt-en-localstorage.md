@@ -26,9 +26,14 @@ El responsable técnico ha pedido, como ejercicio, guardar el JWT en `localStora
 
 - **Riesgo:** cualquier script que se ejecute en la página (XSS) puede leer el token.
 - **Cómo se reduce:**
-  - el token caduca pronto (1 hora);
+  - el token caduca pronto (15 minutos);
   - nunca `dangerouslySetInnerHTML` ni HTML sin escapar;
   - pocas dependencias y revisadas;
   - nunca `console.log` del token;
   - al recibir un 401, se borra.
-- **Mejora futura:** pasar a refresh token en cookie `httpOnly`.
+- **Actualización (2026-12-14):** la API ya tiene sesiones revocables (refresh token rotatorio en una cookie `httpOnly`, `POST /auth/refresh` y `POST /auth/logout`). El front las usa:
+  - el login, el refresh y el logout envían `credentials: "include"` para que viaje la cookie;
+  - si una petición da 401, `request()` pide un access nuevo **una vez** y la repite; si no se puede renovar, al login;
+  - dos refrescos a la vez comparten una sola llamada, porque la API rota el refresh y detectaría el segundo como reutilización;
+  - el logout revoca la sesión también en la API.
+- **Mejora futura:** guardar el access solo en memoria y pedirlo con `/auth/refresh` al arrancar, ahora que el refresh sobrevive a la recarga.
