@@ -11,6 +11,8 @@ const LoginResponseSchema = z.object({
 export async function login(email: string, password: string) {
   const response = await fetch(`${env.VITE_API_URL}/auth/login`, {
     method: "POST",
+    // Without it the browser ignores the refresh cookie the api sets
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
