@@ -46,3 +46,14 @@ export async function register(name: string, email: string, password: string) {
 
   return RegisterResponseSchema.parse(await response.json());
 }
+
+export async function logout(): Promise<void> {
+  try {
+    await fetch(`${env.VITE_API_URL}/auth/logout`, {
+      method: "POST",
+      credentials: "include",
+    });
+  } catch {
+    // The local session is cleared anyway; the api session ends in 7 days at most
+  }
+}
