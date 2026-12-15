@@ -1,64 +1,64 @@
-import { describe, expect, it, vi } from "vitest";
-import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import SchedulePage from "@/features/schedule/SchedulePage";
 import type { Appointment } from "@/features/schedule/schedule.schemas";
+import { getAppointments } from "@/features/schedule/schedule.service";
+import { useScheduleStore } from "@/features/schedule/schedule.store";
+import { ApiError } from "@/shared/api/api-error";
 
-interface SchedulePageState {
-  selectedDate: Date | null;
-  appointments: Appointment[];
-  status: "idle" | "loading" | "success" | "error";
-  errorMessage: string | null;
-  loadAppointments: () => Promise<void>;
-  changeDayBy: (days: number) => void;
-  goToToday: () => void;
-}
-
-// Server rendering reads a zustand store's initial state only, so the test
-// hands the page a plain state it can change between renders
-const scheduleState = vi.hoisted(() => ({ current: {} as SchedulePageState }));
-
-vi.mock("@/features/schedule/schedule.store", () => ({
-  useScheduleStore: <T,>(selector: (state: SchedulePageState) => T): T =>
-    selector(scheduleState.current),
+vi.mock("@/features/schedule/schedule.service", () => ({
+  getAppointments: vi.fn(),
 }));
 
-function renderSchedule(
-  state: Pick<SchedulePageState, "appointments" | "status" | "errorMessage">,
-): string {
-  scheduleState.current = {
-    ...state,
-    selectedDate: null,
-    loadAppointments: async () => {},
-    changeDayBy: () => {},
-    goToToday: () => {},
-  };
-  return renderToString(<SchedulePage />);
-}
+const getAppointmentsMock = vi.mocked(getAppointments);
+
+const appointment: Appointment = {
+  id: 1,
+  startTime: "09:00",
+  endTime: "09:45",
+  patientName: "Clara Palomo",
+  type: "Initial assessment",
+  kind: "assessment",
+};
+
+afterEach(() => {
+  useScheduleStore.getState().reset();
+  getAppointmentsMock.mockReset();
+});
 
 describe("SchedulePage", () => {
-  it("tells the user the appointments are demo data", () => {
-    const html = renderSchedule({ appointments: [], status: "success", errorMessage: null });
+  it("tells the user the appointments are demo data", async () => {
+    getAppointmentsMock.mockResolvedValue([]);
 
-    expect(html).toContain("Demo data");
+    render(<SchedulePage />);
+
+    expect(await screen.findByText("No appointments on this day")).toBeInTheDocument();
+    expect(screen.getByText("Demo data")).toBeInTheDocument();
   });
 
-  it("shows loading, not the empty state, before the first load", () => {
-    const html = renderSchedule({ appointments: [], status: "idle", errorMessage: null });
+  it("shows loading, not the empty state, while the first load runs", () => {
+    getAppointmentsMock.mockReturnValue(new Promise(() => {}));
 
-    expect(html).not.toContain("No appointments on this day");
-    expect(html).toContain('data-slot="skeleton"');
+    const { container } = render(<SchedulePage />);
+
+    expect(container.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+    expect(screen.queryByText("No appointments on this day")).not.toBeInTheDocument();
   });
 
-  it("shows the error and a retry button when the load fails", () => {
-    const html = renderSchedule({
-      appointments: [],
-      status: "error",
-      errorMessage: "Failed to fetch",
-    });
+  it("shows the error and loads the day again when the user retries", async () => {
+    getAppointmentsMock.mockRejectedValueOnce(new ApiError(503, "The clinic server is restarting"));
+    getAppointmentsMock.mockResolvedValueOnce([appointment]);
+    render(<SchedulePage />);
 
-    expect(html).toContain("Could not load the appointments");
-    expect(html).toContain("Failed to fetch");
-    expect(html).toContain("Retry");
-    expect(html).not.toContain("No appointments on this day");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Could not load the appointments");
+    expect(alert).toHaveTextContent("The clinic server is restarting");
+    expect(screen.queryByText("No appointments on this day")).not.toBeInTheDocument();
+
+    await userEvent.setup().click(within(alert).getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByText(/Initial assessment/)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
