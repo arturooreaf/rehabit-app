@@ -13,6 +13,7 @@ ui/ (renders) → model/ (state) → api/ (service + zod) → shared/api/client.
 
 - `shared/` **never** imports from `features/` or `app/`
 - A feature imports another one only through its `index.ts`
+- ESLint (`no-restricted-imports`) enforces these import rules, and every import inside `src` uses the `@/` alias so it cannot slip past them
 - Components do not `fetch`. Services do not use React. Stores do not render
 - Anything from outside (API, environment) is `unknown` and is validated with **zod**
 - Environment variables are read only in `src/shared/config/env.ts`. Never a loose `import.meta.env`
@@ -45,6 +46,7 @@ React 19 · TypeScript 6 `strict` · Vite 8 + React Compiler · react-router-dom
 - All new code with logic has a test
 - Cases: the normal one, the edges (empty, `null`, the exact limit) and some weird ones (casing, special characters, two requests at once)
 - Test names describe the scenario: `"an old search that resolves last does not overwrite the new one"`
+- `.test.ts` files run in node; `.test.tsx` files render components in jsdom with Testing Library, querying by role and label as a user would
 - Before every commit: `npm run verify`
 
 ## Commits and Branches
@@ -61,6 +63,7 @@ npm run build          # typecheck + production build in dist/
 npm run preview        # serve dist/ locally
 npm test               # Vitest once
 npm run test:watch     # Vitest in watch mode
+npm run test:coverage  # Vitest with coverage and minimum thresholds
 npm run lint           # ESLint
 npm run typecheck      # tsc -b
 npm run format         # Prettier
