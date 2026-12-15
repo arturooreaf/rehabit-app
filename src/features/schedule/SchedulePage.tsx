@@ -75,7 +75,11 @@ function SchedulePage() {
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Schedule</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">Schedule</h1>
+            {/* The appointments are invented in schedule.service.ts until the api has them */}
+            <Badge variant="outline">Demo data</Badge>
+          </div>
           <p className="text-sm text-muted-foreground">{formatLongDate(shownDate)}</p>
         </div>
         <div className="flex items-center gap-2">
