@@ -18,7 +18,7 @@ const appointment: Appointment = {
   startTime: "09:00",
   endTime: "09:45",
   patientName: "Clara Palomo",
-  type: "Initial assessment",
+  type: "Valoración inicial",
   kind: "assessment",
 };
 
@@ -33,8 +33,8 @@ describe("SchedulePage", () => {
 
     render(<SchedulePage />);
 
-    expect(await screen.findByText("No appointments on this day")).toBeInTheDocument();
-    expect(screen.getByText("Demo data")).toBeInTheDocument();
+    expect(await screen.findByText("No hay citas este día")).toBeInTheDocument();
+    expect(screen.getByText("Datos de ejemplo")).toBeInTheDocument();
   });
 
   it("shows loading, not the empty state, while the first load runs", () => {
@@ -43,22 +43,37 @@ describe("SchedulePage", () => {
     const { container } = render(<SchedulePage />);
 
     expect(container.querySelector('[data-slot="skeleton"]')).not.toBeNull();
-    expect(screen.queryByText("No appointments on this day")).not.toBeInTheDocument();
+    expect(screen.queryByText("No hay citas este día")).not.toBeInTheDocument();
   });
 
   it("shows the error and loads the day again when the user retries", async () => {
-    getAppointmentsMock.mockRejectedValueOnce(new ApiError(503, "The clinic server is restarting"));
+    getAppointmentsMock.mockRejectedValueOnce(
+      new ApiError(503, "El servidor de la clínica se está reiniciando"),
+    );
     getAppointmentsMock.mockResolvedValueOnce([appointment]);
     render(<SchedulePage />);
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Could not load the appointments");
-    expect(alert).toHaveTextContent("The clinic server is restarting");
-    expect(screen.queryByText("No appointments on this day")).not.toBeInTheDocument();
+    expect(alert).toHaveTextContent("No se han podido cargar las citas");
+    expect(alert).toHaveTextContent("El servidor de la clínica se está reiniciando");
+    expect(screen.queryByText("No hay citas este día")).not.toBeInTheDocument();
 
-    await userEvent.setup().click(within(alert).getByRole("button", { name: "Retry" }));
+    await userEvent.setup().click(within(alert).getByRole("button", { name: "Reintentar" }));
 
-    expect(await screen.findByText(/Initial assessment/)).toBeInTheDocument();
+    expect(await screen.findByText(/Valoración inicial/)).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("names the day buttons for screen readers and moves to the next day", async () => {
+    getAppointmentsMock.mockResolvedValue([]);
+    render(<SchedulePage />);
+    await screen.findByText("No hay citas este día");
+
+    expect(screen.getByRole("button", { name: "Hoy" })).toBeDisabled();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Día siguiente" }));
+
+    expect(screen.getByRole("button", { name: "Día anterior" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Hoy" })).toBeEnabled();
+    expect(getAppointmentsMock).toHaveBeenCalledTimes(2);
   });
 });

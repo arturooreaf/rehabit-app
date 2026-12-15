@@ -1,0 +1,22 @@
+{
+  "pageTitle": "Agenda · Rehabit",
+  "heading": "Agenda",
+  "demoBadge": "Datos de ejemplo",
+  "previousDay": "Día anterior",
+  "nextDay": "Día siguiente",
+  "today": "Hoy",
+  "summary": {
+    "appointments": "Citas",
+    "bookedTime": "Tiempo reservado",
+    "nextUp": "Siguiente cita",
+    "firstAppointment": "Primera cita"
+  },
+  "loadError": "No se han podido cargar las citas",
+  "empty": "No hay citas este día",
+  "inProgress": "En curso",
+  "kinds": {
+    "assessment": "Valoración",
+    "session": "Sesión",
+    "review": "Revisión"
+  }
+}

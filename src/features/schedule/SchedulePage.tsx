@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { CalendarX2, ChevronLeft, ChevronRight, CircleAlert } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useScheduleStore } from "@/features/schedule/schedule.store";
 import type { Appointment, AppointmentKind } from "@/features/schedule/schedule.schemas";
 import {
@@ -34,6 +35,7 @@ function SchedulePage() {
   const loadAppointments = useScheduleStore((state) => state.loadAppointments);
   const changeDayBy = useScheduleStore((state) => state.changeDayBy);
   const goToToday = useScheduleStore((state) => state.goToToday);
+  const { t } = useTranslation(["schedule", "common"]);
 
   // Changing the day loads it from the store; the page only loads on mount
   useEffect(() => {
@@ -41,9 +43,9 @@ function SchedulePage() {
   }, [loadAppointments]);
 
   const kindStyles: Record<AppointmentKind, { label: string; bar: string }> = {
-    assessment: { label: "Assessment", bar: "bg-violet-500" },
-    session: { label: "Session", bar: "bg-sky-500" },
-    review: { label: "Review", bar: "bg-amber-500" },
+    assessment: { label: t("kinds.assessment"), bar: "bg-violet-500" },
+    session: { label: t("kinds.session"), bar: "bg-sky-500" },
+    review: { label: t("kinds.review"), bar: "bg-amber-500" },
   };
   const loadingRows = 4;
 
@@ -71,14 +73,14 @@ function SchedulePage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6">
-      <title>Schedule · Rehabit</title>
+      <title>{t("pageTitle")}</title>
 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">Schedule</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">{t("heading")}</h1>
             {/* The appointments are invented in schedule.service.ts until the api has them */}
-            <Badge variant="outline">Demo data</Badge>
+            <Badge variant="outline">{t("demoBadge")}</Badge>
           </div>
           <p className="text-sm text-muted-foreground">{formatLongDate(shownDate)}</p>
         </div>
@@ -86,18 +88,18 @@ function SchedulePage() {
           <Button
             variant="outline"
             size="icon"
-            aria-label="Previous day"
+            aria-label={t("previousDay")}
             onClick={() => changeDayBy(-1)}
           >
             <ChevronLeft />
           </Button>
           <Button variant="outline" onClick={goToToday} disabled={isToday}>
-            Today
+            {t("today")}
           </Button>
           <Button
             variant="outline"
             size="icon"
-            aria-label="Next day"
+            aria-label={t("nextDay")}
             onClick={() => changeDayBy(1)}
           >
             <ChevronRight />
@@ -107,17 +109,17 @@ function SchedulePage() {
 
       <section className="grid gap-4 sm:grid-cols-3">
         <SummaryCard
-          label="Appointments"
+          label={t("summary.appointments")}
           value={status === "error" ? "—" : String(appointments.length)}
           isLoading={isLoading}
         />
         <SummaryCard
-          label="Booked time"
+          label={t("summary.bookedTime")}
           value={status === "error" ? "—" : formatDuration(bookedMinutes)}
           isLoading={isLoading}
         />
         <SummaryCard
-          label={isToday ? "Next up" : "First appointment"}
+          label={isToday ? t("summary.nextUp") : t("summary.firstAppointment")}
           value={
             nextAppointment ? `${nextAppointment.startTime} · ${nextAppointment.patientName}` : "—"
           }
@@ -143,11 +145,11 @@ function SchedulePage() {
             >
               <CircleAlert className="size-10 text-destructive" />
               <div>
-                <p className="font-medium text-foreground">Could not load the appointments</p>
+                <p className="font-medium text-foreground">{t("loadError")}</p>
                 <p className="text-sm">{errorMessage}</p>
               </div>
               <Button variant="outline" onClick={() => void loadAppointments()}>
-                Retry
+                {t("common:retry")}
               </Button>
             </div>
           )}
@@ -155,7 +157,7 @@ function SchedulePage() {
           {isEmpty && (
             <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
               <CalendarX2 className="size-10" />
-              <p>No appointments on this day</p>
+              <p>{t("empty")}</p>
             </div>
           )}
 
@@ -189,7 +191,7 @@ function SchedulePage() {
                       {appointment.type} · {formatDuration(durationMinutes)}
                     </p>
                   </div>
-                  {appointmentStatus === "now" && <Badge>In progress</Badge>}
+                  {appointmentStatus === "now" && <Badge>{t("inProgress")}</Badge>}
                   <Badge variant="secondary">{kindStyle.label}</Badge>
                 </div>
               );
