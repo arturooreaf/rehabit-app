@@ -6,13 +6,27 @@ interface PatientState {
   patients: Patient[];
   isLoading: boolean;
   loadPatients: () => Promise<void>;
+  reset: () => void;
 }
+
+// A load still waiting for the api when the session ends must not bring the
+// previous user's patients back
+let resetCount = 0;
+
 export const usePatientStore = create<PatientState>()((set) => ({
   patients: [],
   isLoading: false,
   loadPatients: async () => {
+    const resetCountAtStart = resetCount;
     set({ isLoading: true });
     const patients = await getPatients();
+    if (resetCountAtStart !== resetCount) {
+      return;
+    }
     set({ patients, isLoading: false });
+  },
+  reset: () => {
+    resetCount += 1;
+    set({ patients: [], isLoading: false });
   },
 }));
