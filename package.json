@@ -2,7 +2,15 @@
   "name": "rehabit-app",
   "private": true,
   "version": "0.3.0",
+  "description": "Online schedule for a physiotherapy clinic: the React frontend of Rehabit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arturooreaf/rehabit-app.git"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
