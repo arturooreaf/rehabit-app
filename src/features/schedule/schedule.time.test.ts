@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration, isSameDay, toMinutes } from "@/features/schedule/schedule.time";
+import {
+  formatDuration,
+  formatLongDate,
+  isSameDay,
+  toMinutes,
+} from "@/features/schedule/schedule.time";
 
 describe("toMinutes", () => {
   it("turns a time into minutes since midnight", () => {
@@ -36,5 +41,11 @@ describe("isSameDay", () => {
 
   it("tells consecutive days apart", () => {
     expect(isSameDay(new Date(2026, 11, 4), new Date(2026, 11, 5))).toBe(false);
+  });
+});
+
+describe("formatLongDate", () => {
+  it("writes the weekday and month in spanish", () => {
+    expect(formatLongDate(new Date(2026, 11, 14))).toBe("lunes, 14 de diciembre");
   });
 });
