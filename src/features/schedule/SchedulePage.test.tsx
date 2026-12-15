@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { SchedulePage } from "@/features/schedule/SchedulePage";
 import type { Appointment } from "@/features/schedule/schedule.schemas";
@@ -23,6 +23,7 @@ const appointment: Appointment = {
 };
 
 afterEach(() => {
+  vi.useRealTimers();
   useScheduleStore.getState().reset();
   getAppointmentsMock.mockReset();
 });
@@ -76,5 +77,22 @@ describe("SchedulePage", () => {
     expect(screen.getByRole("button", { name: "Día anterior" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Hoy" })).toBeEnabled();
     expect(getAppointmentsMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops showing an appointment as in progress once its end time passes", async () => {
+    // Only the clock and the interval are faked: Testing Library still needs real timeouts
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.setSystemTime(new Date(2026, 11, 14, 9, 40));
+    getAppointmentsMock.mockResolvedValue([appointment]);
+    render(<SchedulePage />);
+    await act(async () => {});
+
+    expect(screen.getByText("En curso")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(5 * 60_000);
+    });
+
+    expect(screen.queryByText("En curso")).not.toBeInTheDocument();
   });
 });

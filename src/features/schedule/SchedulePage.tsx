@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { CalendarX2, ChevronLeft, ChevronRight, CircleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useNow } from "@/shared/hooks/use-now";
 import { useScheduleStore } from "@/features/schedule/schedule.store";
 import type { Appointment, AppointmentKind } from "@/features/schedule/schedule.schemas";
 import {
@@ -16,6 +17,12 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "cn";
 
 type AppointmentStatus = "done" | "now" | "upcoming";
+
+interface AppointmentRow {
+  appointment: Appointment;
+  durationMinutes: number;
+  status: AppointmentStatus;
+}
 
 function getStatus(appointment: Appointment, nowMinutes: number): AppointmentStatus {
   if (nowMinutes >= toMinutes(appointment.endTime)) {
@@ -42,14 +49,14 @@ export function SchedulePage() {
     void loadAppointments();
   }, [loadAppointments]);
 
-  const kindStyles: Record<AppointmentKind, { label: string; bar: string }> = {
-    assessment: { label: t("kinds.assessment"), bar: "bg-violet-500" },
-    session: { label: t("kinds.session"), bar: "bg-sky-500" },
-    review: { label: t("kinds.review"), bar: "bg-amber-500" },
+  const kindBarClass: Record<AppointmentKind, string> = {
+    assessment: "bg-violet-500",
+    session: "bg-sky-500",
+    review: "bg-amber-500",
   };
   const loadingRows = 4;
 
-  const now = new Date();
+  const now = useNow(60_000);
   const shownDate = selectedDate ?? now;
   const isToday = isSameDay(shownDate, now);
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
@@ -57,9 +64,16 @@ export function SchedulePage() {
   const isLoading = status === "idle" || status === "loading";
   const isEmpty = status === "success" && appointments.length === 0;
 
+  const rows: AppointmentRow[] = [];
   let bookedMinutes = 0;
   for (const appointment of appointments) {
-    bookedMinutes += toMinutes(appointment.endTime) - toMinutes(appointment.startTime);
+    const durationMinutes = toMinutes(appointment.endTime) - toMinutes(appointment.startTime);
+    bookedMinutes += durationMinutes;
+    rows.push({
+      appointment,
+      durationMinutes,
+      status: isToday ? getStatus(appointment, nowMinutes) : "upcoming",
+    });
   }
 
   let nextAppointment: Appointment | undefined;
@@ -162,40 +176,31 @@ export function SchedulePage() {
           )}
 
           {status === "success" &&
-            appointments.map((appointment) => {
-              const appointmentStatus: AppointmentStatus = isToday
-                ? getStatus(appointment, nowMinutes)
-                : "upcoming";
-              const kindStyle = kindStyles[appointment.kind];
-              const durationMinutes =
-                toMinutes(appointment.endTime) - toMinutes(appointment.startTime);
-
-              return (
-                <div
-                  key={appointment.id}
-                  className={cn(
-                    "flex items-center gap-4 py-4",
-                    appointmentStatus === "done" && "opacity-50",
-                  )}
-                >
-                  <div className="w-14 text-right">
-                    <p className="font-medium tabular-nums">{appointment.startTime}</p>
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      {appointment.endTime}
-                    </p>
-                  </div>
-                  <span className={cn("h-10 w-1 rounded-full", kindStyle.bar)} />
-                  <div className="flex-1">
-                    <p className="font-medium">{appointment.patientName}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {appointment.type} · {formatDuration(durationMinutes)}
-                    </p>
-                  </div>
-                  {appointmentStatus === "now" && <Badge>{t("inProgress")}</Badge>}
-                  <Badge variant="secondary">{kindStyle.label}</Badge>
+            rows.map(({ appointment, durationMinutes, status: appointmentStatus }) => (
+              <div
+                key={appointment.id}
+                className={cn(
+                  "flex items-center gap-4 py-4",
+                  appointmentStatus === "done" && "opacity-50",
+                )}
+              >
+                <div className="w-14 text-right">
+                  <p className="font-medium tabular-nums">{appointment.startTime}</p>
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {appointment.endTime}
+                  </p>
                 </div>
-              );
-            })}
+                <span className={cn("h-10 w-1 rounded-full", kindBarClass[appointment.kind])} />
+                <div className="flex-1">
+                  <p className="font-medium">{appointment.patientName}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {appointment.type} · {formatDuration(durationMinutes)}
+                  </p>
+                </div>
+                {appointmentStatus === "now" && <Badge>{t("inProgress")}</Badge>}
+                <Badge variant="secondary">{t(`kinds.${appointment.kind}`)}</Badge>
+              </div>
+            ))}
         </CardContent>
       </Card>
     </div>
