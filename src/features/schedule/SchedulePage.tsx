@@ -86,7 +86,7 @@ export function SchedulePage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-6 py-6 lg:px-8">
       <title>{t("pageTitle")}</title>
 
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -207,16 +207,21 @@ export function SchedulePage() {
                     aria-hidden="true"
                     className={cn("h-10 w-1 rounded-full", kindBarClass[appointment.kind])}
                   />
-                  <div className="flex-1">
-                    <p className="font-medium">{appointment.patientName}</p>
-                    <p className="text-sm text-muted-foreground">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">{appointment.patientName}</p>
+                    <p className="truncate text-sm text-muted-foreground">
                       {appointment.type} · {formatDuration(durationMinutes)}
                     </p>
                   </div>
-                  {appointmentStatus === "now" && <Badge>{t("inProgress")}</Badge>}
-                  {/* The faded row alone would say nothing to someone who cannot see it */}
-                  {appointmentStatus === "done" && <Badge variant="outline">{t("finished")}</Badge>}
-                  <Badge variant="secondary">{t(`kinds.${appointment.kind}`)}</Badge>
+                  {/* Stacked on phones so the patient name keeps most of the row */}
+                  <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
+                    {appointmentStatus === "now" && <Badge>{t("inProgress")}</Badge>}
+                    {/* The faded row alone would say nothing to someone who cannot see it */}
+                    {appointmentStatus === "done" && (
+                      <Badge variant="outline">{t("finished")}</Badge>
+                    )}
+                    <Badge variant="secondary">{t(`kinds.${appointment.kind}`)}</Badge>
+                  </div>
                 </li>
               ))}
             </ol>

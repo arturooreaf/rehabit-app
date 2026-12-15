@@ -33,10 +33,10 @@ export function PatientsPage() {
   const isEmpty = status === "success" && patients.length === 0;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-6 py-6 lg:px-8">
       <title>{t("pageTitle")}</title>
 
-      <header className="flex items-end justify-between">
+      <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{t("heading")}</h1>
           <p className="text-sm text-muted-foreground">{t("subheading")}</p>

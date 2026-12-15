@@ -52,7 +52,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       </Sidebar>
       <SidebarInset>
         {/* Below 768px the sidebar is a closed drawer, so this button is the only way to navigate */}
-        <header className="flex h-14 items-center gap-2 border-b px-4 sm:px-6">
+        <header className="flex h-14 items-center gap-2 border-b px-6 lg:px-8">
           <SidebarTrigger />
           <span className="font-semibold text-primary md:hidden">{t("appName")}</span>
         </header>
