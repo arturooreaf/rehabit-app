@@ -36,4 +36,11 @@ El responsable técnico ha pedido, como ejercicio, guardar el JWT en `localStora
   - si una petición da 401, `request()` pide un access nuevo **una vez** y la repite; si no se puede renovar, al login;
   - dos refrescos a la vez comparten una sola llamada, porque la API rota el refresh y detectaría el segundo como reutilización;
   - el logout revoca la sesión también en la API.
+- **Actualización (2026-12-15):** la sesión en el front se vuelve más robusta:
+  - solo `src/shared/auth/token-storage.ts` lee y escribe la clave del token; el store de Zustand se suscribe a sus cambios;
+  - cada login o logout abre una nueva "época" de sesión: un refresh que termina después de un logout no vuelve a guardar el token;
+  - entre pestañas, el refresh se hace con `navigator.locks` (una pestaña cada vez) y el evento `storage` lleva el login y el logout a las demás;
+  - sin token no se envía `Authorization`;
+  - `shared/` no conoce las rutas: si la sesión no se puede renovar, borra el token y avisa a la app (`setUnauthorizedHandler`), que vacía los stores y lleva al login recordando la página de origen;
+  - al cargar sin token guardado, se intenta una vez recuperar la sesión con la cookie antes de mandar al login.
 - **Mejora futura:** guardar el access solo en memoria y pedirlo con `/auth/refresh` al arrancar, ahora que el refresh sobrevive a la recarga.
