@@ -69,8 +69,9 @@ interface NavItemProps {
 }
 
 function NavItem({ to, icon: Icon, label }: NavItemProps) {
-  // NavLink sets aria-current itself; the button needs the same answer for its highlight
-  const isActive = useMatch(to) !== null;
+  // NavLink sets aria-current itself on the section and anything under it;
+  // end: false gives the highlight that same answer
+  const isActive = useMatch({ path: to, end: false }) !== null;
   const { setOpenMobile } = useSidebar();
 
   return (

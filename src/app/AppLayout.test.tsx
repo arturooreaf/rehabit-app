@@ -40,6 +40,15 @@ describe("AppLayout", () => {
     expect(screen.getByRole("link", { name: "Agenda" })).not.toHaveAttribute("aria-current");
   });
 
+  it("keeps the section highlighted and current on a page inside it", () => {
+    stubScreen(false);
+    renderLayoutAt("/patients/7");
+
+    const link = screen.getByRole("link", { name: "Pacientes" });
+    expect(link).toHaveAttribute("aria-current", "page");
+    expect(link).toHaveAttribute("data-active", "true");
+  });
+
   it("shows the page inside the main landmark next to the menu button", () => {
     stubScreen(false);
     renderLayoutAt("/schedule");
