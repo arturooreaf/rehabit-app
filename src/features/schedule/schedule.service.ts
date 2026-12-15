@@ -19,7 +19,7 @@ export async function getAppointments(date: Date): Promise<Appointment[]> {
       startTime: "09:00",
       endTime: "09:45",
       patientName: "Clara Palomo",
-      type: "Initial assessment",
+      type: "Valoración inicial",
       kind: "assessment",
     },
     {
@@ -27,7 +27,7 @@ export async function getAppointments(date: Date): Promise<Appointment[]> {
       startTime: "10:00",
       endTime: "10:30",
       patientName: "Juan Baeza",
-      type: "Session 3 of 10",
+      type: "Sesión 3 de 10",
       kind: "session",
     },
     {
@@ -35,7 +35,7 @@ export async function getAppointments(date: Date): Promise<Appointment[]> {
       startTime: "10:45",
       endTime: "11:15",
       patientName: "Marisol Godínez",
-      type: "Session 7 of 10",
+      type: "Sesión 7 de 10",
       kind: "session",
     },
     {
@@ -43,7 +43,7 @@ export async function getAppointments(date: Date): Promise<Appointment[]> {
       startTime: "11:30",
       endTime: "12:15",
       patientName: "José Delvalle",
-      type: "Initial assessment",
+      type: "Valoración inicial",
       kind: "assessment",
     },
     {
@@ -51,7 +51,7 @@ export async function getAppointments(date: Date): Promise<Appointment[]> {
       startTime: "13:00",
       endTime: "13:30",
       patientName: "Octavio Cervantes",
-      type: "Progress review",
+      type: "Revisión de evolución",
       kind: "review",
     },
     {
@@ -59,7 +59,7 @@ export async function getAppointments(date: Date): Promise<Appointment[]> {
       startTime: "16:00",
       endTime: "16:30",
       patientName: "Elisa Arenas",
-      type: "Session 2 of 8",
+      type: "Sesión 2 de 8",
       kind: "session",
     },
     {
@@ -67,7 +67,7 @@ export async function getAppointments(date: Date): Promise<Appointment[]> {
       startTime: "17:00",
       endTime: "17:30",
       patientName: "Rodrigo Quesada",
-      type: "Session 5 of 6",
+      type: "Sesión 5 de 6",
       kind: "session",
     },
   ];
