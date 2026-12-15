@@ -8,6 +8,7 @@
   },
   "retry": "Reintentar",
   "genericError": "Algo ha ido mal. Inténtalo de nuevo más tarde.",
+  "loading": "Cargando…",
   "errors": {
     "offline": "No hay conexión con el servidor. Revisa tu conexión a internet.",
     "forbidden": "No tienes permiso para ver esta información.",

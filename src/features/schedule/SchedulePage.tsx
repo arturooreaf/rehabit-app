@@ -121,7 +121,7 @@ export function SchedulePage() {
         </div>
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <dl className="grid gap-4 sm:grid-cols-3" aria-busy={isLoading}>
         <SummaryCard
           label={t("summary.appointments")}
           value={status === "error" ? "—" : String(appointments.length)}
@@ -139,10 +139,14 @@ export function SchedulePage() {
           }
           isLoading={isLoading}
         />
-      </section>
+      </dl>
 
-      <Card>
+      <Card aria-busy={isLoading}>
         <CardContent className="divide-y">
+          {/* Kept mounted so screen readers hear the text change instead of a new node appearing */}
+          <p role="status" className="sr-only">
+            {isLoading ? t("common:loading") : ""}
+          </p>
           {isLoading &&
             Array.from({ length: loadingRows }, (_, index) => (
               <div key={index} className="flex items-center gap-4 py-4">
@@ -175,32 +179,48 @@ export function SchedulePage() {
             </div>
           )}
 
-          {status === "success" &&
-            rows.map(({ appointment, durationMinutes, status: appointmentStatus }) => (
-              <div
-                key={appointment.id}
-                className={cn(
-                  "flex items-center gap-4 py-4",
-                  appointmentStatus === "done" && "opacity-50",
-                )}
-              >
-                <div className="w-14 text-right">
-                  <p className="font-medium tabular-nums">{appointment.startTime}</p>
-                  <p className="text-xs text-muted-foreground tabular-nums">
-                    {appointment.endTime}
-                  </p>
-                </div>
-                <span className={cn("h-10 w-1 rounded-full", kindBarClass[appointment.kind])} />
-                <div className="flex-1">
-                  <p className="font-medium">{appointment.patientName}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {appointment.type} · {formatDuration(durationMinutes)}
-                  </p>
-                </div>
-                {appointmentStatus === "now" && <Badge>{t("inProgress")}</Badge>}
-                <Badge variant="secondary">{t(`kinds.${appointment.kind}`)}</Badge>
-              </div>
-            ))}
+          {status === "success" && rows.length > 0 && (
+            <ol className="divide-y">
+              {rows.map(({ appointment, durationMinutes, status: appointmentStatus }) => (
+                <li
+                  key={appointment.id}
+                  className={cn(
+                    "flex items-center gap-4 py-4",
+                    appointmentStatus === "done" && "opacity-50",
+                  )}
+                >
+                  <div className="w-14 text-right">
+                    <time
+                      dateTime={appointment.startTime}
+                      className="block font-medium tabular-nums"
+                    >
+                      {appointment.startTime}
+                    </time>
+                    <time
+                      dateTime={appointment.endTime}
+                      className="block text-xs text-muted-foreground tabular-nums"
+                    >
+                      {appointment.endTime}
+                    </time>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className={cn("h-10 w-1 rounded-full", kindBarClass[appointment.kind])}
+                  />
+                  <div className="flex-1">
+                    <p className="font-medium">{appointment.patientName}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {appointment.type} · {formatDuration(durationMinutes)}
+                    </p>
+                  </div>
+                  {appointmentStatus === "now" && <Badge>{t("inProgress")}</Badge>}
+                  {/* The faded row alone would say nothing to someone who cannot see it */}
+                  {appointmentStatus === "done" && <Badge variant="outline">{t("finished")}</Badge>}
+                  <Badge variant="secondary">{t(`kinds.${appointment.kind}`)}</Badge>
+                </li>
+              ))}
+            </ol>
+          )}
         </CardContent>
       </Card>
     </div>
@@ -215,15 +235,12 @@ interface SummaryCardProps {
 
 function SummaryCard({ label, value, isLoading }: SummaryCardProps) {
   return (
-    <Card>
-      <CardContent className="space-y-1">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        {isLoading ? (
-          <Skeleton className="h-7 w-24" />
-        ) : (
-          <p className="truncate text-xl font-semibold">{value}</p>
-        )}
-      </CardContent>
+    // dt and dd sit right inside the card because a dl only allows one wrapping div per pair
+    <Card className="gap-1">
+      <dt className="px-(--card-spacing) text-sm text-muted-foreground">{label}</dt>
+      <dd className="truncate px-(--card-spacing) text-xl font-semibold">
+        {isLoading ? <Skeleton className="h-7 w-24" /> : value}
+      </dd>
     </Card>
   );
 }

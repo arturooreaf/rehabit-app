@@ -47,6 +47,25 @@ describe("SchedulePage", () => {
     expect(screen.queryByText("No hay citas este día")).not.toBeInTheDocument();
   });
 
+  it("tells screen readers the day is loading and when it has finished", async () => {
+    let resolveAppointments: (appointments: Appointment[]) => void = () => {};
+    getAppointmentsMock.mockReturnValue(
+      new Promise((resolve) => {
+        resolveAppointments = resolve;
+      }),
+    );
+    render(<SchedulePage />);
+
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Cargando…");
+    expect(status.closest("[aria-busy]")).toHaveAttribute("aria-busy", "true");
+
+    await act(async () => resolveAppointments([appointment]));
+
+    expect(status).toBeEmptyDOMElement();
+    expect(status.closest("[aria-busy]")).toHaveAttribute("aria-busy", "false");
+  });
+
   it("shows the error and loads the day again when the user retries", async () => {
     getAppointmentsMock.mockRejectedValueOnce(new ApiError(503, "Service Unavailable"));
     getAppointmentsMock.mockResolvedValueOnce([appointment]);
@@ -94,5 +113,32 @@ describe("SchedulePage", () => {
     });
 
     expect(screen.queryByText("En curso")).not.toBeInTheDocument();
+  });
+
+  it("lists the appointments in order with their times and labels the summary", async () => {
+    getAppointmentsMock.mockResolvedValue([
+      appointment,
+      { ...appointment, id: 2, startTime: "10:00", endTime: "11:00", patientName: "Hugo Lara" },
+    ]);
+    render(<SchedulePage />);
+
+    const items = within(await screen.findByRole("list")).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[1]).toHaveTextContent("Hugo Lara");
+    expect(items[0]?.querySelector("time")).toHaveAttribute("dateTime", "09:00");
+    const terms = screen.getAllByRole("term").map((term) => term.textContent);
+    const definitions = screen.getAllByRole("definition").map((value) => value.textContent);
+    expect(terms[0]).toBe("Citas");
+    expect(definitions[0]).toBe("2");
+  });
+
+  it("says in words that an appointment is finished, not only by fading it", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.setSystemTime(new Date(2026, 11, 14, 10, 0));
+    getAppointmentsMock.mockResolvedValue([appointment]);
+    render(<SchedulePage />);
+    await act(async () => {});
+
+    expect(within(screen.getByRole("listitem")).getByText("Terminada")).toBeInTheDocument();
   });
 });

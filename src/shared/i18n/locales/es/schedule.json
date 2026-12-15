@@ -14,6 +14,7 @@
   "loadError": "No se han podido cargar las citas",
   "empty": "No hay citas este día",
   "inProgress": "En curso",
+  "finished": "Terminada",
   "kinds": {
     "assessment": "Valoración",
     "session": "Sesión",
