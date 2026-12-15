@@ -31,8 +31,14 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       return;
     }
     set({ sessionRestore: "running" });
-    await refreshAccessToken(null);
-    set({ sessionRestore: "finished" });
+    try {
+      await refreshAccessToken(null);
+    } catch {
+      // A browser that refuses the cross-tab lock leaves the user logged out
+    } finally {
+      // Anything else would keep the page on "restoring" forever
+      set({ sessionRestore: "finished" });
+    }
   },
   login: async (email, password) => {
     try {

@@ -103,4 +103,14 @@ describe("session restore", () => {
 
     expect(refreshMock).not.toHaveBeenCalled();
   });
+
+  it("finishes even when the refresh fails unexpectedly", async () => {
+    const useAuthStore = await loadStore();
+    refreshMock.mockRejectedValue(new DOMException("Locks are not allowed", "SecurityError"));
+
+    await expect(useAuthStore.getState().restoreSession()).resolves.toBeUndefined();
+
+    expect(useAuthStore.getState().sessionRestore).toBe("finished");
+    expect(useAuthStore.getState().token).toBeNull();
+  });
 });
