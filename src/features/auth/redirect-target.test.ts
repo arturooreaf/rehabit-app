@@ -25,9 +25,13 @@ describe("getRedirectTarget", () => {
   it("never leaves the app", () => {
     expect(getRedirectTarget({ from: { pathname: "//evil.example.com" } })).toBe("/schedule");
     expect(getRedirectTarget({ from: { pathname: "https://evil.example.com" } })).toBe("/schedule");
+    expect(getRedirectTarget({ from: { pathname: "/\\evil.example.com" } })).toBe("/schedule");
+    expect(getRedirectTarget({ from: { pathname: "/\\/evil.example.com" } })).toBe("/schedule");
+    expect(getRedirectTarget({ from: { pathname: "//[not-a-host" } })).toBe("/schedule");
   });
 
   it("does not send the user back to the login page", () => {
     expect(getRedirectTarget({ from: { pathname: "/login" } })).toBe("/schedule");
+    expect(getRedirectTarget({ from: { pathname: "/Login/" } })).toBe("/schedule");
   });
 });

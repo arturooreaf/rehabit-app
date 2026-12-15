@@ -16,10 +16,21 @@ export function getRedirectTarget(locationState: unknown): string {
     return defaultTarget;
   }
   const { pathname, search = "", hash = "" } = parsed.data.from;
-  // "//host" is read as another site, and going back to /login would loop
-  const isInsideTheApp = pathname.startsWith("/") && !pathname.startsWith("//");
-  if (!isInsideTheApp || pathname === "/login") {
+  const target = `${pathname}${search}${hash}`;
+  // Browsers read "//host" and "/\host" as another site, so the target is
+  // resolved the way the browser would before trusting it
+  const appOrigin = "http://app.invalid";
+  let resolved: URL;
+  try {
+    resolved = new URL(target, appOrigin);
+  } catch {
     return defaultTarget;
   }
-  return `${pathname}${search}${hash}`;
+  const isInsideTheApp = pathname.startsWith("/") && resolved.origin === appOrigin;
+  // The router matches paths ignoring case and a trailing slash
+  const isLoginPage = /^\/login\/?$/i.test(resolved.pathname);
+  if (!isInsideTheApp || isLoginPage) {
+    return defaultTarget;
+  }
+  return target;
 }
