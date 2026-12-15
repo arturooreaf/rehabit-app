@@ -9,6 +9,11 @@ const PatientSchema = z.object({
 });
 export async function getPatients() {
   const response = await request("/patients");
+  // An ended session answers 401 with an empty body: report the status
+  // instead of a confusing json parse error
+  if (!response.ok) {
+    throw new Error(`Loading patients failed with status ${response.status}`);
+  }
   return z.array(PatientSchema).parse(await response.json());
 }
 export type Patient = z.infer<typeof PatientSchema>;
