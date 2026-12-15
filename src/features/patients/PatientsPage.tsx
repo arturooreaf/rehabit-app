@@ -48,8 +48,12 @@ export function PatientsPage() {
         )}
       </header>
 
-      <Card>
+      <Card aria-busy={isLoading}>
         <CardContent>
+          {/* Kept mounted so screen readers hear the text change instead of a new node appearing */}
+          <p role="status" className="sr-only">
+            {isLoading ? t("common:loading") : ""}
+          </p>
           {status === "error" ? (
             <div
               role="alert"
@@ -70,7 +74,7 @@ export function PatientsPage() {
               <p>{t("empty")}</p>
             </div>
           ) : (
-            <Table>
+            <Table aria-label={t("heading")}>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("columns.name")}</TableHead>
@@ -97,7 +101,10 @@ export function PatientsPage() {
                       <TableRow key={patient.id}>
                         <TableCell>
                           <div className="flex items-center gap-3">
-                            <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
+                            <span
+                              aria-hidden="true"
+                              className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary"
+                            >
                               {getInitials(patient.name)}
                             </span>
                             <span className="font-medium">{patient.name}</span>

@@ -100,4 +100,16 @@ describe("PatientsPage", () => {
     );
     expect(alert).not.toHaveTextContent("Failed to fetch");
   });
+
+  it("announces the loading and names the table once the patients arrive", async () => {
+    getPatientsMock.mockResolvedValue(patients);
+    render(<PatientsPage />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando…");
+
+    // The initials repeat the name next to them, so they are hidden from screen readers
+    const cell = await screen.findByRole("cell", { name: "Lucía Ferrer" });
+    expect(screen.getByRole("table", { name: "Pacientes" })).toContainElement(cell);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
 });
