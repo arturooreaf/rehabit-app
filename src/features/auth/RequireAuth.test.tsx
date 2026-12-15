@@ -1,61 +1,118 @@
-import { describe, expect, it, vi } from "vitest";
-import { renderToString } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { RequireAuth } from "@/features/auth/RequireAuth";
-import type { SessionRestore } from "@/features/auth/auth.store";
+import { useAuthStore } from "@/features/auth/auth.store";
+import { getRedirectTarget } from "@/features/auth/redirect-target";
+import { refreshAccessToken } from "@/shared/api/refresh-access-token";
+import { getSessionEpoch, saveRefreshedToken } from "@/shared/auth/token-storage";
 
-interface GuardState {
-  token: string | null;
-  sessionRestore: SessionRestore;
-  restoreSession: () => Promise<void>;
-}
-
-// Server rendering reads a zustand store's initial state only, so the test
-// hands the guard a plain state it can change between renders
-const authState = vi.hoisted(() => ({ current: {} as GuardState }));
-
-vi.mock("@/features/auth/auth.store", () => ({
-  useAuthStore: <T,>(selector: (state: GuardState) => T): T => selector(authState.current),
+vi.mock("@/shared/config/env", () => ({
+  env: { VITE_API_URL: "http://api.test" },
+}));
+vi.mock("@/features/auth/auth.service", () => ({
+  login: vi.fn(),
+  logout: vi.fn(),
+  register: vi.fn(),
+}));
+vi.mock("@/shared/api/refresh-access-token", () => ({
+  refreshAccessToken: vi.fn(),
 }));
 
-function setAuth(token: string | null, sessionRestore: SessionRestore): void {
-  authState.current = { token, sessionRestore, restoreSession: async () => {} };
+const refreshMock = vi.mocked(refreshAccessToken);
+let storage: Map<string, string>;
+
+// Stands in for the login page and shows where it would send the user back to
+function LoginProbe() {
+  const location = useLocation();
+  return <p>Login page, back to {getRedirectTarget(location.state)}</p>;
 }
 
-// Rendering on the server shows what the guard paints first; effects such as
-// the redirect itself do not run there
-function renderGuard(): string {
-  return renderToString(
-    <MemoryRouter initialEntries={["/patients"]}>
-      <RequireAuth>
-        <p>Private page</p>
-      </RequireAuth>
+function renderGuard(path: string): void {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/login" element={<LoginProbe />} />
+        <Route
+          path="/patients"
+          element={
+            <RequireAuth>
+              <p>Private page</p>
+            </RequireAuth>
+          }
+        />
+      </Routes>
     </MemoryRouter>,
   );
 }
 
+beforeEach(() => {
+  storage = new Map();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
+  });
+  useAuthStore.setState({ token: null, sessionRestore: "pending" });
+});
+
+afterEach(() => {
+  refreshMock.mockReset();
+  vi.unstubAllGlobals();
+});
+
 describe("RequireAuth", () => {
-  it("shows the page when there is a token", () => {
-    setAuth("access-1", "finished");
+  it("shows the page right away when there is a token", () => {
+    useAuthStore.setState({ token: "access-1", sessionRestore: "finished" });
 
-    expect(renderGuard()).toContain("Private page");
+    renderGuard("/patients");
+
+    expect(screen.getByText("Private page")).toBeInTheDocument();
+    expect(refreshMock).not.toHaveBeenCalled();
   });
 
-  it("waits while the session is being restored", () => {
-    setAuth(null, "running");
+  it("waits for the session restore and then shows the page", async () => {
+    // The real refresh saves what it gets, which is how the store learns the token
+    let finishRefresh: () => void = () => {};
+    refreshMock.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishRefresh = () => {
+            saveRefreshedToken("restored-access", getSessionEpoch());
+            resolve("restored-access");
+          };
+        }),
+    );
 
-    const html = renderGuard();
+    renderGuard("/patients");
 
-    expect(html).toContain("Restoring your session");
-    expect(html).not.toContain("Private page");
+    expect(screen.getByRole("status")).toHaveTextContent("Restoring your session");
+    expect(screen.queryByText("Private page")).not.toBeInTheDocument();
+
+    await act(async () => {
+      finishRefresh();
+    });
+
+    expect(screen.getByText("Private page")).toBeInTheDocument();
+    expect(refreshMock).toHaveBeenCalledTimes(1);
   });
 
-  it("hides the page once there is no session to restore", () => {
-    setAuth(null, "finished");
+  it("sends the user to the login page with the page they asked for", async () => {
+    refreshMock.mockResolvedValue(null);
 
-    const html = renderGuard();
+    renderGuard("/patients?page=2#notes");
 
-    expect(html).not.toContain("Private page");
-    expect(html).not.toContain("Restoring your session");
+    expect(
+      await screen.findByText("Login page, back to /patients?page=2#notes"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Private page")).not.toBeInTheDocument();
+  });
+
+  it("sends the user to the login page when the restore itself fails", async () => {
+    refreshMock.mockRejectedValue(new Error("lock refused"));
+
+    renderGuard("/patients");
+
+    expect(await screen.findByText("Login page, back to /patients")).toBeInTheDocument();
   });
 });
