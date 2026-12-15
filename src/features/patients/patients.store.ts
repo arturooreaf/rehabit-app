@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { Patient } from "@/features/patients/patients.schemas";
 import { getPatients } from "@/features/patients/patients.service";
+import { loadErrorMessage } from "@/shared/api/load-error-message";
 
 type LoadStatus = "idle" | "loading" | "success" | "error";
 
@@ -31,8 +32,7 @@ export const usePatientStore = create<PatientState>()((set) => ({
       }
     } catch (error) {
       if (requestId === latestRequestId) {
-        const errorMessage = error instanceof Error ? error.message : "Unknown error";
-        set({ status: "error", errorMessage });
+        set({ status: "error", errorMessage: loadErrorMessage(error) });
       }
     }
   },

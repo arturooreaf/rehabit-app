@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Patient } from "@/features/patients/patients.schemas";
 import { getPatients } from "@/features/patients/patients.service";
 import { usePatientStore } from "@/features/patients/patients.store";
+import { ApiError } from "@/shared/api/api-error";
 
 vi.mock("@/features/patients/patients.service", () => ({
   getPatients: vi.fn(),
@@ -70,13 +71,24 @@ describe("patient store", () => {
   });
 
   it("a failed load ends in error with its message instead of loading forever", async () => {
-    getPatientsMock.mockRejectedValue(new Error("Loading patients failed with status 500"));
+    getPatientsMock.mockRejectedValue(new ApiError(500, "Internal Server Error"));
 
     await expect(usePatientStore.getState().loadPatients()).resolves.toBeUndefined();
 
     const state = usePatientStore.getState();
     expect(state.status).toBe("error");
-    expect(state.errorMessage).toBe("Loading patients failed with status 500");
+    expect(state.errorMessage).toBe("Internal Server Error");
+  });
+
+  it("a network failure ends in error without its technical message", async () => {
+    getPatientsMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    await usePatientStore.getState().loadPatients();
+
+    expect(usePatientStore.getState().status).toBe("error");
+    expect(usePatientStore.getState().errorMessage).toBe(
+      "Something went wrong. Please try again later",
+    );
   });
 
   it("a rejection that is not an Error still ends in error", async () => {
@@ -85,7 +97,9 @@ describe("patient store", () => {
     await usePatientStore.getState().loadPatients();
 
     expect(usePatientStore.getState().status).toBe("error");
-    expect(usePatientStore.getState().errorMessage).toBe("Unknown error");
+    expect(usePatientStore.getState().errorMessage).toBe(
+      "Something went wrong. Please try again later",
+    );
   });
 
   it("a retry after an error loads the patients and clears the error", async () => {
