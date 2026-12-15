@@ -14,7 +14,7 @@ vi.mock("@/features/patients/patients.service", () => ({
 const getPatientsMock = vi.mocked(getPatients);
 
 const patients: Patient[] = [
-  { id: 1, name: "Lucía Ferrer", age: 34, diagnosis: "Ankle sprain", ownerId: 7 },
+  { id: 1, name: "Lucía Ferrer", age: 34, diagnosis: "Esguince de tobillo", ownerId: 7 },
   { id: 2, name: "Tomás Rivera", age: 51, diagnosis: null, ownerId: 7 },
 ];
 
@@ -34,7 +34,7 @@ describe("PatientsPage", () => {
     const { container } = render(<PatientsPage />);
 
     expect(hasSkeletons(container)).toBe(true);
-    expect(screen.queryByText("No patients yet")).not.toBeInTheDocument();
+    expect(screen.queryByText("Todavía no tienes pacientes")).not.toBeInTheDocument();
     expect(getPatientsMock).toHaveBeenCalledTimes(1);
   });
 
@@ -43,7 +43,7 @@ describe("PatientsPage", () => {
 
     const { container } = render(<PatientsPage />);
 
-    expect(await screen.findByText("No patients yet")).toBeInTheDocument();
+    expect(await screen.findByText("Todavía no tienes pacientes")).toBeInTheDocument();
     expect(hasSkeletons(container)).toBe(false);
   });
 
@@ -55,23 +55,33 @@ describe("PatientsPage", () => {
     const lucia = await screen.findByRole("row", { name: /Lucía Ferrer/ });
     expect(within(lucia).getByText("LF")).toBeInTheDocument();
     expect(within(lucia).getByText("34")).toBeInTheDocument();
-    expect(within(lucia).getByText("Ankle sprain")).toBeInTheDocument();
+    expect(within(lucia).getByText("Esguince de tobillo")).toBeInTheDocument();
     const tomas = screen.getByRole("row", { name: /Tomás Rivera/ });
     expect(within(tomas).getByText("—")).toBeInTheDocument();
-    expect(screen.getByText("2 patients")).toBeInTheDocument();
+    expect(screen.getByText("2 pacientes")).toBeInTheDocument();
+  });
+
+  it("counts a single patient in the singular", async () => {
+    getPatientsMock.mockResolvedValue(patients.slice(0, 1));
+
+    render(<PatientsPage />);
+
+    expect(await screen.findByText("1 paciente")).toBeInTheDocument();
   });
 
   it("shows the api message and loads again when the user retries", async () => {
-    getPatientsMock.mockRejectedValueOnce(new ApiError(503, "The clinic server is restarting"));
+    getPatientsMock.mockRejectedValueOnce(
+      new ApiError(503, "El servidor de la clínica se está reiniciando"),
+    );
     getPatientsMock.mockResolvedValueOnce(patients);
     render(<PatientsPage />);
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Could not load the patients");
-    expect(alert).toHaveTextContent("The clinic server is restarting");
-    expect(screen.queryByText("No patients yet")).not.toBeInTheDocument();
+    expect(alert).toHaveTextContent("No se han podido cargar los pacientes");
+    expect(alert).toHaveTextContent("El servidor de la clínica se está reiniciando");
+    expect(screen.queryByText("Todavía no tienes pacientes")).not.toBeInTheDocument();
 
-    await userEvent.setup().click(within(alert).getByRole("button", { name: "Retry" }));
+    await userEvent.setup().click(within(alert).getByRole("button", { name: "Reintentar" }));
 
     expect(await screen.findByRole("row", { name: /Lucía Ferrer/ })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { CircleAlert, Users } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { usePatientStore } from "@/features/patients/patients.store";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -26,6 +27,7 @@ function PatientsPage() {
   const status = usePatientStore((state) => state.status);
   const errorMessage = usePatientStore((state) => state.errorMessage);
   const loadPatients = usePatientStore((state) => state.loadPatients);
+  const { t } = useTranslation(["patients", "common"]);
 
   useEffect(() => {
     loadPatients();
@@ -38,15 +40,17 @@ function PatientsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6">
-      <title>Patients · Rehabit</title>
+      <title>{t("pageTitle")}</title>
 
       <header className="flex items-end justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Patients</h1>
-          <p className="text-sm text-muted-foreground">Your active caseload</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("heading")}</h1>
+          <p className="text-sm text-muted-foreground">{t("subheading")}</p>
         </div>
         {status === "success" && (
-          <span className="text-sm text-muted-foreground">{patients.length} patients</span>
+          <span className="text-sm text-muted-foreground">
+            {t("count", { count: patients.length })}
+          </span>
         )}
       </header>
 
@@ -59,25 +63,25 @@ function PatientsPage() {
             >
               <CircleAlert className="size-10 text-destructive" />
               <div>
-                <p className="font-medium text-foreground">Could not load the patients</p>
+                <p className="font-medium text-foreground">{t("loadError")}</p>
                 <p className="text-sm">{errorMessage}</p>
               </div>
               <Button variant="outline" onClick={() => void loadPatients()}>
-                Retry
+                {t("common:retry")}
               </Button>
             </div>
           ) : isEmpty ? (
             <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
               <Users className="size-10" />
-              <p>No patients yet</p>
+              <p>{t("empty")}</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="w-20">Age</TableHead>
-                  <TableHead>Diagnosis</TableHead>
+                  <TableHead>{t("columns.name")}</TableHead>
+                  <TableHead className="w-20">{t("columns.age")}</TableHead>
+                  <TableHead>{t("columns.diagnosis")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
