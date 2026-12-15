@@ -1,10 +1,12 @@
 import { z } from "zod";
 
-// The api answers errors as { code, message }; older endpoints still send { error }
+// The api answers errors as { code, message }; older endpoints still send { error }.
+// Each field is read on its own so one malformed field does not hide the others,
+// and an empty string is no message at all
 const ErrorBodySchema = z.object({
-  code: z.string().optional(),
-  message: z.string().optional(),
-  error: z.string().optional(),
+  code: z.string().min(1).optional().catch(undefined),
+  message: z.string().min(1).optional().catch(undefined),
+  error: z.string().min(1).optional().catch(undefined),
 });
 
 export class ApiError extends Error {

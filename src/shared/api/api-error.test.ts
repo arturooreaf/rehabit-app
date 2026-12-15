@@ -50,6 +50,23 @@ describe("ApiError.fromResponse", () => {
     expect(error.message).toBe("Request failed with status 500");
   });
 
+  it("keeps a readable message when another field has the wrong type", async () => {
+    const response = jsonResponse(409, { code: 42, message: "Email is registered" });
+
+    const error = await ApiError.fromResponse(response);
+
+    expect(error.code).toBeUndefined();
+    expect(error.message).toBe("Email is registered");
+  });
+
+  it("skips an empty message and uses the next one", async () => {
+    const response = jsonResponse(400, { message: "", error: "Invalid body" });
+
+    const error = await ApiError.fromResponse(response);
+
+    expect(error.message).toBe("Invalid body");
+  });
+
   it("ignores a json body that is not an object", async () => {
     const error = await ApiError.fromResponse(jsonResponse(500, "Server error"));
 
