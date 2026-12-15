@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getAppointments } from "@/features/schedule/schedule.service";
 import { useScheduleStore } from "@/features/schedule/schedule.store";
-import type { Appointment } from "@/features/schedule/schedule.types";
+import type { Appointment } from "@/features/schedule/schedule.schemas";
 
 vi.mock("@/features/schedule/schedule.service", () => ({
   getAppointments: vi.fn(),

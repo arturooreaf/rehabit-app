@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { CalendarX2, ChevronLeft, ChevronRight } from "lucide-react";
 import { useScheduleStore } from "@/features/schedule/schedule.store";
-import type { Appointment, AppointmentKind } from "@/features/schedule/schedule.types";
+import type { Appointment, AppointmentKind } from "@/features/schedule/schedule.schemas";
 import {
   formatDuration,
   formatLongDate,

@@ -1,4 +1,5 @@
-import type { Appointment } from "@/features/schedule/schedule.types";
+import { z } from "zod";
+import { type Appointment, AppointmentSchema } from "@/features/schedule/schedule.schemas";
 
 export async function getAppointments(date: Date): Promise<Appointment[]> {
   const fakeNetworkDelayMs = 400;
@@ -11,7 +12,8 @@ export async function getAppointments(date: Date): Promise<Appointment[]> {
   }
 
   // Fake data until the back has an appointments endpoint filtered by owner.
-  const fakeAppointments: Appointment[] = [
+  // It goes through the same schema the api answer will, so swapping it changes nothing else
+  const fakeAppointments: unknown[] = [
     {
       id: 1,
       startTime: "09:00",
@@ -71,5 +73,5 @@ export async function getAppointments(date: Date): Promise<Appointment[]> {
   ];
 
   const firstIndex = date.getDate() % 3;
-  return fakeAppointments.slice(firstIndex, firstIndex + 5);
+  return z.array(AppointmentSchema).parse(fakeAppointments.slice(firstIndex, firstIndex + 5));
 }

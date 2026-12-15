@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Appointment } from "@/features/schedule/schedule.types";
+import type { Appointment } from "@/features/schedule/schedule.schemas";
 import { getAppointments } from "@/features/schedule/schedule.service";
 
 interface ScheduleState {
