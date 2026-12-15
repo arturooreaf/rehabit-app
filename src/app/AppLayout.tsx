@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, useMatch, useNavigate } from "react-router-dom";
 import {
   SidebarProvider,
   Sidebar,
@@ -11,8 +11,9 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarTrigger,
+  useSidebar,
 } from "@/shared/components/ui/sidebar";
-import { Activity, CalendarDays, LogOut, Users } from "lucide-react";
+import { Activity, CalendarDays, LogOut, Users, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/features/auth/auth.store";
 interface AppLayoutProps {
@@ -38,22 +39,8 @@ export function AppLayout({ children }: AppLayoutProps) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link to="/schedule">
-                  <CalendarDays />
-                  {t("nav.schedule")}
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link to="/patients">
-                  <Users />
-                  {t("nav.patients")}
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            <NavItem to="/schedule" icon={CalendarDays} label={t("nav.schedule")} />
+            <NavItem to="/patients" icon={Users} label={t("nav.patients")} />
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
@@ -72,5 +59,29 @@ export function AppLayout({ children }: AppLayoutProps) {
         {children}
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+interface NavItemProps {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+}
+
+function NavItem({ to, icon: Icon, label }: NavItemProps) {
+  // NavLink sets aria-current itself; the button needs the same answer for its highlight
+  const isActive = useMatch(to) !== null;
+  const { setOpenMobile } = useSidebar();
+
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild isActive={isActive}>
+        {/* On phones the menu is a drawer over the page, so it closes once a section is picked */}
+        <NavLink to={to} onClick={() => setOpenMobile(false)}>
+          <Icon />
+          {label}
+        </NavLink>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
   );
 }
