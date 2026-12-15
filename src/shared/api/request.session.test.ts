@@ -17,9 +17,8 @@ function isRefresh(url: string | URL | Request): boolean {
   return String(url).endsWith("/auth/refresh");
 }
 
-function authorizationOf(init: RequestInit | undefined): string | undefined {
-  const headers = init?.headers as Record<string, string> | undefined;
-  return headers?.Authorization;
+function authorizationOf(init: RequestInit | undefined): string | null {
+  return new Headers(init?.headers).get("Authorization");
 }
 
 beforeEach(() => {
