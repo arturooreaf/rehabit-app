@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { CalendarX2, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarX2, ChevronLeft, ChevronRight, CircleAlert } from "lucide-react";
 import { useScheduleStore } from "@/features/schedule/schedule.store";
 import type { Appointment, AppointmentKind } from "@/features/schedule/schedule.schemas";
 import {
@@ -29,14 +29,16 @@ function getStatus(appointment: Appointment, nowMinutes: number): AppointmentSta
 function SchedulePage() {
   const selectedDate = useScheduleStore((state) => state.selectedDate);
   const appointments = useScheduleStore((state) => state.appointments);
-  const isLoading = useScheduleStore((state) => state.isLoading);
+  const status = useScheduleStore((state) => state.status);
+  const errorMessage = useScheduleStore((state) => state.errorMessage);
   const loadAppointments = useScheduleStore((state) => state.loadAppointments);
   const changeDayBy = useScheduleStore((state) => state.changeDayBy);
   const goToToday = useScheduleStore((state) => state.goToToday);
 
+  // Changing the day loads it from the store; the page only loads on mount
   useEffect(() => {
-    loadAppointments();
-  }, [selectedDate, loadAppointments]);
+    void loadAppointments();
+  }, [loadAppointments]);
 
   const kindStyles: Record<AppointmentKind, { label: string; bar: string }> = {
     assessment: { label: "Assessment", bar: "bg-violet-500" },
@@ -46,9 +48,12 @@ function SchedulePage() {
   const loadingRows = 4;
 
   const now = new Date();
-  const isToday = isSameDay(selectedDate, now);
+  const shownDate = selectedDate ?? now;
+  const isToday = isSameDay(shownDate, now);
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  const isEmpty = !isLoading && appointments.length === 0;
+  // idle counts as loading so the empty state does not flash before the first answer
+  const isLoading = status === "idle" || status === "loading";
+  const isEmpty = status === "success" && appointments.length === 0;
 
   let bookedMinutes = 0;
   for (const appointment of appointments) {
@@ -71,7 +76,7 @@ function SchedulePage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Schedule</h1>
-          <p className="text-sm text-muted-foreground">{formatLongDate(selectedDate)}</p>
+          <p className="text-sm text-muted-foreground">{formatLongDate(shownDate)}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -99,12 +104,12 @@ function SchedulePage() {
       <section className="grid gap-4 sm:grid-cols-3">
         <SummaryCard
           label="Appointments"
-          value={String(appointments.length)}
+          value={status === "error" ? "—" : String(appointments.length)}
           isLoading={isLoading}
         />
         <SummaryCard
           label="Booked time"
-          value={formatDuration(bookedMinutes)}
+          value={status === "error" ? "—" : formatDuration(bookedMinutes)}
           isLoading={isLoading}
         />
         <SummaryCard
@@ -127,6 +132,22 @@ function SchedulePage() {
               </div>
             ))}
 
+          {status === "error" && (
+            <div
+              role="alert"
+              className="flex flex-col items-center gap-3 py-12 text-center text-muted-foreground"
+            >
+              <CircleAlert className="size-10 text-destructive" />
+              <div>
+                <p className="font-medium text-foreground">Could not load the appointments</p>
+                <p className="text-sm">{errorMessage}</p>
+              </div>
+              <Button variant="outline" onClick={() => void loadAppointments()}>
+                Retry
+              </Button>
+            </div>
+          )}
+
           {isEmpty && (
             <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
               <CalendarX2 className="size-10" />
@@ -134,9 +155,9 @@ function SchedulePage() {
             </div>
           )}
 
-          {!isLoading &&
+          {status === "success" &&
             appointments.map((appointment) => {
-              const status: AppointmentStatus = isToday
+              const appointmentStatus: AppointmentStatus = isToday
                 ? getStatus(appointment, nowMinutes)
                 : "upcoming";
               const kindStyle = kindStyles[appointment.kind];
@@ -146,7 +167,10 @@ function SchedulePage() {
               return (
                 <div
                   key={appointment.id}
-                  className={cn("flex items-center gap-4 py-4", status === "done" && "opacity-50")}
+                  className={cn(
+                    "flex items-center gap-4 py-4",
+                    appointmentStatus === "done" && "opacity-50",
+                  )}
                 >
                   <div className="w-14 text-right">
                     <p className="font-medium tabular-nums">{appointment.startTime}</p>
@@ -161,7 +185,7 @@ function SchedulePage() {
                       {appointment.type} · {formatDuration(durationMinutes)}
                     </p>
                   </div>
-                  {status === "now" && <Badge>In progress</Badge>}
+                  {appointmentStatus === "now" && <Badge>In progress</Badge>}
                   <Badge variant="secondary">{kindStyle.label}</Badge>
                 </div>
               );
