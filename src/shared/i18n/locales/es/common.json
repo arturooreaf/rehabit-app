@@ -8,6 +8,13 @@
   },
   "retry": "Reintentar",
   "genericError": "Algo ha ido mal. Inténtalo de nuevo más tarde.",
+  "errors": {
+    "offline": "No hay conexión con el servidor. Revisa tu conexión a internet.",
+    "forbidden": "No tienes permiso para ver esta información.",
+    "notFound": "No se ha encontrado lo que buscabas.",
+    "tooManyRequests": "Demasiados intentos. Espera un momento y vuelve a probar.",
+    "serverUnavailable": "El servidor no responde ahora mismo. Inténtalo de nuevo en unos minutos."
+  },
   "close": "Cerrar",
   "sidebar": {
     "title": "Menú",

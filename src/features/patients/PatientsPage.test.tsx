@@ -69,16 +69,17 @@ describe("PatientsPage", () => {
     expect(await screen.findByText("1 paciente")).toBeInTheDocument();
   });
 
-  it("shows the api message and loads again when the user retries", async () => {
-    getPatientsMock.mockRejectedValueOnce(
-      new ApiError(503, "El servidor de la clínica se está reiniciando"),
-    );
+  it("explains the error in spanish and loads again when the user retries", async () => {
+    getPatientsMock.mockRejectedValueOnce(new ApiError(503, "Service Unavailable"));
     getPatientsMock.mockResolvedValueOnce(patients);
     render(<PatientsPage />);
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("No se han podido cargar los pacientes");
-    expect(alert).toHaveTextContent("El servidor de la clínica se está reiniciando");
+    expect(alert).toHaveTextContent(
+      "El servidor no responde ahora mismo. Inténtalo de nuevo en unos minutos.",
+    );
+    expect(alert).not.toHaveTextContent("Service Unavailable");
     expect(screen.queryByText("Todavía no tienes pacientes")).not.toBeInTheDocument();
 
     await userEvent.setup().click(within(alert).getByRole("button", { name: "Reintentar" }));
@@ -94,7 +95,9 @@ describe("PatientsPage", () => {
     render(<PatientsPage />);
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Algo ha ido mal. Inténtalo de nuevo más tarde.");
+    expect(alert).toHaveTextContent(
+      "No hay conexión con el servidor. Revisa tu conexión a internet.",
+    );
     expect(alert).not.toHaveTextContent("Failed to fetch");
   });
 });

@@ -70,14 +70,16 @@ describe("patient store", () => {
     expect(usePatientStore.getState().status).toBe("success");
   });
 
-  it("a failed load ends in error with its message instead of loading forever", async () => {
+  it("a failed load ends in error with a spanish message instead of loading forever", async () => {
     getPatientsMock.mockRejectedValue(new ApiError(500, "Internal Server Error"));
 
     await expect(usePatientStore.getState().loadPatients()).resolves.toBeUndefined();
 
     const state = usePatientStore.getState();
     expect(state.status).toBe("error");
-    expect(state.errorMessage).toBe("Internal Server Error");
+    expect(state.errorMessage).toBe(
+      "El servidor no responde ahora mismo. Inténtalo de nuevo en unos minutos.",
+    );
   });
 
   it("a network failure ends in error without its technical message", async () => {
@@ -87,7 +89,7 @@ describe("patient store", () => {
 
     expect(usePatientStore.getState().status).toBe("error");
     expect(usePatientStore.getState().errorMessage).toBe(
-      "Algo ha ido mal. Inténtalo de nuevo más tarde.",
+      "No hay conexión con el servidor. Revisa tu conexión a internet.",
     );
   });
 

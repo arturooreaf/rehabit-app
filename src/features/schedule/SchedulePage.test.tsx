@@ -47,15 +47,16 @@ describe("SchedulePage", () => {
   });
 
   it("shows the error and loads the day again when the user retries", async () => {
-    getAppointmentsMock.mockRejectedValueOnce(
-      new ApiError(503, "El servidor de la clínica se está reiniciando"),
-    );
+    getAppointmentsMock.mockRejectedValueOnce(new ApiError(503, "Service Unavailable"));
     getAppointmentsMock.mockResolvedValueOnce([appointment]);
     render(<SchedulePage />);
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("No se han podido cargar las citas");
-    expect(alert).toHaveTextContent("El servidor de la clínica se está reiniciando");
+    expect(alert).toHaveTextContent(
+      "El servidor no responde ahora mismo. Inténtalo de nuevo en unos minutos.",
+    );
+    expect(alert).not.toHaveTextContent("Service Unavailable");
     expect(screen.queryByText("No hay citas este día")).not.toBeInTheDocument();
 
     await userEvent.setup().click(within(alert).getByRole("button", { name: "Reintentar" }));

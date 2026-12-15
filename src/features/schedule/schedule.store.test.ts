@@ -81,7 +81,7 @@ describe("schedule store", () => {
     expect(useScheduleStore.getState().status).toBe("loading");
   });
 
-  it("a failed load ends in error with its message and drops the previous day", async () => {
+  it("a failed load ends in error with a spanish message and drops the previous day", async () => {
     getAppointmentsMock.mockResolvedValueOnce([appointment]);
     await useScheduleStore.getState().loadAppointments();
     getAppointmentsMock.mockRejectedValueOnce(new ApiError(503, "Service Unavailable"));
@@ -89,7 +89,9 @@ describe("schedule store", () => {
     await expect(useScheduleStore.getState().loadAppointments()).resolves.toBeUndefined();
 
     expect(useScheduleStore.getState().status).toBe("error");
-    expect(useScheduleStore.getState().errorMessage).toBe("Service Unavailable");
+    expect(useScheduleStore.getState().errorMessage).toBe(
+      "El servidor no responde ahora mismo. Inténtalo de nuevo en unos minutos.",
+    );
     expect(useScheduleStore.getState().appointments).toEqual([]);
   });
 
