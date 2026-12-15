@@ -96,7 +96,7 @@ src/
 │   ├── components/        propios + ui/ (shadcn), ErrorBoundary, NotFoundPage
 │   ├── lib/               funciones puras (+ tests)
 │   ├── hooks/
-│   └── i18n/              config.ts, locales/es/*.json
+│   └── i18n/              index.ts, i18next.d.ts, locales/es/*.json
 │
 └── test/                  setup.ts, fetch-stub.ts, msw/
 ```
