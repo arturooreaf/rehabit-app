@@ -28,5 +28,18 @@ export default defineConfig({
         },
       },
     ],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      // The ui folder is shadcn code copied as is, and main.tsx only mounts the app
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/test/**",
+        "src/shared/components/ui/**",
+        "src/main.tsx",
+      ],
+      // Just under what the suite reaches today, so code merged without tests fails the run
+      thresholds: { statements: 85, branches: 85, functions: 75, lines: 85 },
+    },
   },
 });
