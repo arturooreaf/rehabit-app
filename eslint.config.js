@@ -6,6 +6,7 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
 import { readdirSync } from "node:fs";
+import path from "node:path";
 
 // Dependencies go app -> features -> shared. A relative import would slip past
 // these rules, so every import inside src goes through the @/ alias.
@@ -22,8 +23,11 @@ const noFeatures = {
   message: "shared/ is used by every feature, so it cannot depend on any of them.",
 };
 
-// Read from disk so a new feature is covered without touching this file
-const features = readdirSync("src/features", { withFileTypes: true })
+// Read from disk so a new feature is covered without touching this file.
+// Resolved from this file, not the cwd, so editors and subfolder runs still load it
+const features = readdirSync(path.join(import.meta.dirname, "src/features"), {
+  withFileTypes: true,
+})
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
