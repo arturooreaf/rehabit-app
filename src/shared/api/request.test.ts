@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { request } from "@/shared/api/request";
+import { request, setUnauthorizedHandler } from "@/shared/api/request";
 import { refreshAccessToken } from "@/shared/api/refresh-access-token";
+import {
+  clearToken,
+  getSessionEpoch,
+  saveRefreshedToken,
+  setToken,
+} from "@/shared/auth/token-storage";
 
 vi.mock("@/shared/config/env", () => ({
   env: { VITE_API_URL: "http://api.test" },
@@ -11,17 +17,27 @@ vi.mock("@/shared/api/refresh-access-token", () => ({
 
 const fetchMock = vi.fn<typeof fetch>();
 const refreshMock = vi.mocked(refreshAccessToken);
-const assignMock = vi.fn();
+const unauthorizedMock = vi.fn();
 let storage: Map<string, string>;
 
 function status(code: number): Response {
   return new Response(null, { status: code });
 }
 
-function sentToken(callIndex: number): string | undefined {
+function sentHeaders(callIndex: number): Record<string, string> | undefined {
   const init = fetchMock.mock.calls[callIndex]?.[1];
-  const headers = init?.headers as Record<string, string> | undefined;
-  return headers?.Authorization;
+  return init?.headers as Record<string, string> | undefined;
+}
+
+// The real refresh saves what it gets; the mock does the same so the
+// storage looks like it would after a real renewal
+function refreshTo(token: string | null): void {
+  refreshMock.mockImplementation(async () => {
+    if (token !== null) {
+      saveRefreshedToken(token, getSessionEpoch());
+    }
+    return token;
+  });
 }
 
 beforeEach(() => {
@@ -32,13 +48,13 @@ beforeEach(() => {
     setItem: (key: string, value: string) => storage.set(key, value),
     removeItem: (key: string) => storage.delete(key),
   });
-  vi.stubGlobal("window", { location: { assign: assignMock } });
+  setUnauthorizedHandler(unauthorizedMock);
 });
 
 afterEach(() => {
   fetchMock.mockReset();
   refreshMock.mockReset();
-  assignMock.mockReset();
+  unauthorizedMock.mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -55,6 +71,15 @@ describe("request", () => {
     expect(refreshMock).not.toHaveBeenCalled();
   });
 
+  it("sends no Authorization header when there is no saved token", async () => {
+    storage.clear();
+    fetchMock.mockResolvedValue(status(200));
+
+    await request("/patients");
+
+    expect(sentHeaders(0)).toEqual({});
+  });
+
   it("does not refresh on errors other than 401", async () => {
     fetchMock.mockResolvedValue(status(500));
 
@@ -66,47 +91,74 @@ describe("request", () => {
 
   it("an expired token is renewed and the request repeated with the new one", async () => {
     fetchMock.mockResolvedValueOnce(status(401)).mockResolvedValueOnce(status(200));
-    refreshMock.mockResolvedValue("new-access");
+    refreshTo("new-access");
 
     const response = await request("/patients");
 
     expect(response.status).toBe(200);
-    expect(sentToken(1)).toBe("Bearer new-access");
     expect(refreshMock).toHaveBeenCalledWith("old-access");
-    expect(assignMock).not.toHaveBeenCalled();
+    expect(sentHeaders(1)).toEqual({ Authorization: "Bearer new-access" });
+    expect(unauthorizedMock).not.toHaveBeenCalled();
   });
 
-  it("goes to login when the session cannot be renewed", async () => {
+  it("a repeated request that fails with 500 is returned as it is", async () => {
+    fetchMock.mockResolvedValueOnce(status(401)).mockResolvedValueOnce(status(500));
+    refreshTo("new-access");
+
+    const response = await request("/patients");
+
+    expect(response.status).toBe(500);
+    expect(storage.get("token")).toBe("new-access");
+    expect(unauthorizedMock).not.toHaveBeenCalled();
+  });
+
+  it("ends the session when it cannot be renewed", async () => {
     fetchMock.mockResolvedValue(status(401));
-    refreshMock.mockResolvedValue(null);
+    refreshTo(null);
 
-    await request("/patients");
+    const response = await request("/patients");
 
+    expect(response.status).toBe(401);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(storage.has("token")).toBe(false);
-    expect(assignMock).toHaveBeenCalledWith("/login");
+    expect(unauthorizedMock).toHaveBeenCalledTimes(1);
   });
 
   it("refreshes only once when the repeated request is also refused", async () => {
     fetchMock.mockResolvedValue(status(401));
-    refreshMock.mockResolvedValue("new-access");
+    refreshTo("new-access");
 
     await request("/patients");
 
     expect(refreshMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(storage.has("token")).toBe(false);
-    expect(assignMock).toHaveBeenCalledWith("/login");
+    expect(unauthorizedMock).toHaveBeenCalledTimes(1);
   });
 
   it("tries to refresh even when there is no saved token", async () => {
     storage.clear();
     fetchMock.mockResolvedValueOnce(status(401)).mockResolvedValueOnce(status(200));
-    refreshMock.mockResolvedValue("new-access");
+    refreshTo("new-access");
 
     const response = await request("/patients");
 
     expect(response.status).toBe(200);
-    expect(sentToken(1)).toBe("Bearer new-access");
+    expect(refreshMock).toHaveBeenCalledWith(null);
+    expect(sentHeaders(1)).toEqual({ Authorization: "Bearer new-access" });
+  });
+
+  it("a login that happens while the refresh fails is not cleared", async () => {
+    fetchMock.mockResolvedValue(status(401));
+    refreshMock.mockImplementation(async () => {
+      clearToken();
+      setToken("login-access");
+      return null;
+    });
+
+    await request("/patients");
+
+    expect(storage.get("token")).toBe("login-access");
+    expect(unauthorizedMock).not.toHaveBeenCalled();
   });
 });

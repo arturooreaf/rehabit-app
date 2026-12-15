@@ -1,14 +1,26 @@
 import { env } from "@/shared/config/env";
 import { refreshAccessToken } from "@/shared/api/refresh-access-token";
+import { clearToken, getSessionEpoch, getToken } from "@/shared/auth/token-storage";
 
-function sendWithToken(path: string, token: string | null): Promise<Response> {
-  return fetch(`${env.VITE_API_URL}${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+// shared does not know the app routes, so the app decides where an ended
+// session goes
+let handleUnauthorized: () => void = () => {};
+
+export function setUnauthorizedHandler(handler: () => void): void {
+  handleUnauthorized = handler;
 }
 
-export async function request(path: string) {
-  const sentToken = localStorage.getItem("token");
+function sendWithToken(path: string, token: string | null): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (token !== null) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return fetch(`${env.VITE_API_URL}${path}`, { headers });
+}
+
+export async function request(path: string): Promise<Response> {
+  const epochAtStart = getSessionEpoch();
+  const sentToken = getToken();
   const response = await sendWithToken(path, sentToken);
   if (response.status !== 401) {
     return response;
@@ -23,7 +35,10 @@ export async function request(path: string) {
     }
   }
 
-  localStorage.removeItem("token");
-  window.location.assign("/login");
+  // A logout or a new login happened meanwhile: that session is not ours to end
+  if (getSessionEpoch() === epochAtStart) {
+    clearToken();
+    handleUnauthorized();
+  }
   return response;
 }
