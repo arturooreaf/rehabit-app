@@ -14,6 +14,9 @@ const storage = vi.hoisted(() => {
   return saved;
 });
 
+vi.mock("@/shared/config/env", () => ({
+  env: { VITE_API_URL: "http://api.test" },
+}));
 vi.mock("@/features/auth/auth.service", () => ({
   login: vi.fn(),
   logout: vi.fn(),
