@@ -72,7 +72,7 @@ describe("request", () => {
 
     expect(response.status).toBe(200);
     expect(sentToken(1)).toBe("Bearer new-access");
-    expect(storage.get("token")).toBe("new-access");
+    expect(refreshMock).toHaveBeenCalledWith("old-access");
     expect(assignMock).not.toHaveBeenCalled();
   });
 

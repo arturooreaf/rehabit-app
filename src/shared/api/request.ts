@@ -8,15 +8,15 @@ function sendWithToken(path: string, token: string | null): Promise<Response> {
 }
 
 export async function request(path: string) {
-  const response = await sendWithToken(path, localStorage.getItem("token"));
+  const sentToken = localStorage.getItem("token");
+  const response = await sendWithToken(path, sentToken);
   if (response.status !== 401) {
     return response;
   }
 
   // The access token lasts 15 minutes: renew it once and repeat the request
-  const newToken = await refreshAccessToken();
+  const newToken = await refreshAccessToken(sentToken);
   if (newToken) {
-    localStorage.setItem("token", newToken);
     const retried = await sendWithToken(path, newToken);
     if (retried.status !== 401) {
       return retried;
