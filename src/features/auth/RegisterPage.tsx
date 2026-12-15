@@ -36,12 +36,12 @@ export function RegisterPage() {
     <AuthLayout>
       <title>{t("register.pageTitle")}</title>
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <div className="flex flex-col gap-1 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both">
+        <div className="flex flex-col gap-1 motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both">
           <h1 className="text-3xl font-bold tracking-tight">{t("register.heading")}</h1>
           <p className="text-sm text-muted-foreground">{t("register.subheading")}</p>
         </div>
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-100">
+          <div className="flex flex-col gap-2 motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-100">
             <Label htmlFor="name">{t("fields.name")}</Label>
             <Input
               id="name"
@@ -52,7 +52,7 @@ export function RegisterPage() {
               onChange={(e) => setName(e.target.value)}
             />
           </div>
-          <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-150">
+          <div className="flex flex-col gap-2 motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-150">
             <Label htmlFor="email">{t("fields.email")}</Label>
             <Input
               id="email"
@@ -63,7 +63,7 @@ export function RegisterPage() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-200">
+          <div className="flex flex-col gap-2 motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-200">
             <Label htmlFor="password">{t("fields.password")}</Label>
             <Input
               id="password"
@@ -77,7 +77,7 @@ export function RegisterPage() {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-300"
+            className="motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-300"
           >
             {isSubmitting ? t("register.submitting") : t("register.submit")}
           </Button>

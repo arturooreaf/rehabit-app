@@ -32,7 +32,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-          <div className="flex items-center gap-2 text-xl font-bold text-primary animate-in fade-in duration-500">
+          <div className="flex items-center gap-2 text-xl font-bold text-primary motion-safe:animate-in fade-in duration-500">
             <Activity className="size-6" />
             {t("appName")}
           </div>

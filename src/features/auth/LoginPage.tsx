@@ -43,7 +43,7 @@ export function LoginPage() {
     <AuthLayout>
       <title>{t("login.pageTitle")}</title>
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <div className="flex flex-col gap-1 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both">
+        <div className="flex flex-col gap-1 motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both">
           <h1 className="text-3xl font-bold tracking-tight">{t("login.heading")}</h1>
           <p className="text-sm text-muted-foreground">{t("login.subheading")}</p>
         </div>
@@ -53,7 +53,7 @@ export function LoginPage() {
           </p>
         )}
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-100">
+          <div className="flex flex-col gap-2 motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-100">
             <Label htmlFor="email">{t("fields.email")}</Label>
             <Input
               id="email"
@@ -62,7 +62,7 @@ export function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-200">
+          <div className="flex flex-col gap-2 motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-200">
             <Label htmlFor="password">{t("fields.password")}</Label>
             <Input
               type="password"
@@ -74,7 +74,7 @@ export function LoginPage() {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-300"
+            className="motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-300"
           >
             {isSubmitting ? t("login.submitting") : t("login.submit")}
           </Button>

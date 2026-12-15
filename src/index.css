@@ -142,3 +142,16 @@
     }
   }
 }
+
+/* Covers the animations that come with the shadcn components (drawer, tooltips),
+   which do not use the motion-safe variant */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

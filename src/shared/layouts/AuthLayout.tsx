@@ -20,12 +20,12 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       />
 
       <div className="relative flex w-full max-w-md flex-col items-center gap-6">
-        <div className="flex items-center gap-2 text-xl font-bold text-primary animate-in fade-in duration-500">
+        <div className="flex items-center gap-2 text-xl font-bold text-primary motion-safe:animate-in fade-in duration-500">
           <Activity className="size-6" />
           {t("appName")}
         </div>
 
-        <main className="flex w-full justify-center rounded-2xl border bg-card p-8 shadow-sm animate-in fade-in zoom-in-95 duration-500 sm:p-10">
+        <main className="flex w-full justify-center rounded-2xl border bg-card p-8 shadow-sm motion-safe:animate-in fade-in zoom-in-95 duration-500 sm:p-10">
           {children}
         </main>
 
