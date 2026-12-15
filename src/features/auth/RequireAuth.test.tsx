@@ -86,7 +86,7 @@ describe("RequireAuth", () => {
 
     renderGuard("/patients");
 
-    expect(screen.getByRole("status")).toHaveTextContent("Restoring your session");
+    expect(screen.getByRole("status")).toHaveTextContent("Recuperando tu sesión");
     expect(screen.queryByText("Private page")).not.toBeInTheDocument();
 
     await act(async () => {

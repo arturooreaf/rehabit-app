@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "@/features/auth/auth.store";
 
@@ -11,6 +12,7 @@ export function RequireAuth({ children }: RequireAuthProps) {
   const sessionRestore = useAuthStore((state) => state.sessionRestore);
   const restoreSession = useAuthStore((state) => state.restoreSession);
   const location = useLocation();
+  const { t } = useTranslation("auth");
 
   useEffect(() => {
     void restoreSession();
@@ -23,7 +25,7 @@ export function RequireAuth({ children }: RequireAuthProps) {
   if (sessionRestore !== "finished") {
     return (
       <p role="status" className="p-6 text-sm text-muted-foreground">
-        Restoring your session...
+        {t("restoringSession")}
       </p>
     );
   }
