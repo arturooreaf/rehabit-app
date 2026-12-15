@@ -19,11 +19,19 @@ export const usePatientStore = create<PatientState>()((set) => ({
   loadPatients: async () => {
     const resetCountAtStart = resetCount;
     set({ isLoading: true });
-    const patients = await getPatients();
-    if (resetCountAtStart !== resetCount) {
-      return;
+    try {
+      const patients = await getPatients();
+      if (resetCountAtStart === resetCount) {
+        set({ patients });
+      }
+    } catch {
+      // The store has no error state yet: keep the last list rather than an
+      // endless spinner, and an ended session is already sent to the login
+    } finally {
+      if (resetCountAtStart === resetCount) {
+        set({ isLoading: false });
+      }
     }
-    set({ patients, isLoading: false });
   },
   reset: () => {
     resetCount += 1;

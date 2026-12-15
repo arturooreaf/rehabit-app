@@ -57,4 +57,15 @@ describe("patient store", () => {
     expect(usePatientStore.getState().patients).toEqual([]);
     expect(usePatientStore.getState().isLoading).toBe(false);
   });
+
+  it("a failed load stops loading and keeps the patients already shown", async () => {
+    getPatientsMock.mockResolvedValueOnce([patient]);
+    await usePatientStore.getState().loadPatients();
+    getPatientsMock.mockRejectedValueOnce(new Error("Loading patients failed with status 500"));
+
+    await expect(usePatientStore.getState().loadPatients()).resolves.toBeUndefined();
+
+    expect(usePatientStore.getState().patients).toEqual([patient]);
+    expect(usePatientStore.getState().isLoading).toBe(false);
+  });
 });
