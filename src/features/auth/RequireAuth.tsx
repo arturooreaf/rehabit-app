@@ -1,15 +1,33 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "@/features/auth/auth.store";
-import { Navigate } from "react-router-dom";
+
 interface RequireAuthProps {
   children: ReactNode;
 }
+
 export function RequireAuth({ children }: RequireAuthProps) {
   const token = useAuthStore((state) => state.token);
+  const sessionRestore = useAuthStore((state) => state.sessionRestore);
+  const restoreSession = useAuthStore((state) => state.restoreSession);
+  const location = useLocation();
 
-  if (!token) {
-    return <Navigate to="/login" replace />;
+  useEffect(() => {
+    void restoreSession();
+  }, [restoreSession]);
+
+  if (token) {
+    return children;
   }
 
-  return children;
+  if (sessionRestore !== "finished") {
+    return (
+      <p role="status" className="p-6 text-sm text-muted-foreground">
+        Restoring your session...
+      </p>
+    );
+  }
+
+  // The login page sends the user back here once the session starts
+  return <Navigate to="/login" replace state={{ from: location }} />;
 }
