@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { CircleAlert, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { getInitials } from "@/features/patients/patient-initials";
 import { usePatientStore } from "@/features/patients/patients.store";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -14,13 +15,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-
-function getInitials(fullName: string): string {
-  const words = fullName.split(" ");
-  const first = words[0]?.[0] ?? "";
-  const second = words[1]?.[0] ?? "";
-  return (first + second).toUpperCase();
-}
 
 function PatientsPage() {
   const patients = usePatientStore((state) => state.patients);
