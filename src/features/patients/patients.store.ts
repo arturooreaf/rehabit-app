@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Patient } from "@/features/patients/patients.service";
+import type { Patient } from "@/features/patients/patients.schemas";
 import { getPatients } from "@/features/patients/patients.service";
 
 interface PatientState {

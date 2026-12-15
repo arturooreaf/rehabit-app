@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getPatients, type Patient } from "@/features/patients/patients.service";
+import type { Patient } from "@/features/patients/patients.schemas";
+import { getPatients } from "@/features/patients/patients.service";
 import { usePatientStore } from "@/features/patients/patients.store";
 
 vi.mock("@/features/patients/patients.service", () => ({
@@ -13,7 +14,7 @@ const patient: Patient = {
   name: "Lucía Ferrer",
   age: 34,
   diagnosis: "Ankle sprain",
-  owner_id: 7,
+  ownerId: 7,
 };
 
 afterEach(() => {

@@ -31,7 +31,7 @@ const fetchMock = vi.fn<typeof fetch>();
 let storageHandler: ((event: StorageEvent) => void) | undefined;
 let stop: () => void;
 
-const patient = { id: 1, name: "Lucía Ferrer", age: 34, diagnosis: null, owner_id: 7 };
+const patient = { id: 1, name: "Lucía Ferrer", age: 34, diagnosis: null, ownerId: 7 };
 
 function createRouter() {
   const routes = [
