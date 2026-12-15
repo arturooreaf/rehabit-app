@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { Appointment } from "@/features/schedule/schedule.schemas";
 import { getAppointments } from "@/features/schedule/schedule.service";
+import { loadErrorMessage } from "@/shared/api/load-error-message";
 
 type LoadStatus = "idle" | "loading" | "success" | "error";
 
@@ -37,9 +38,8 @@ export const useScheduleStore = create<ScheduleState>()((set, get) => ({
       }
     } catch (error) {
       if (requestId === latestRequestId) {
-        const errorMessage = error instanceof Error ? error.message : "Unknown error";
         // The previous day's appointments would read as this day's
-        set({ appointments: [], status: "error", errorMessage });
+        set({ appointments: [], status: "error", errorMessage: loadErrorMessage(error) });
       }
     }
   },

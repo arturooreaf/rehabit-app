@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Appointment } from "@/features/schedule/schedule.schemas";
+import { type Appointment, AppointmentSchema } from "@/features/schedule/schedule.schemas";
 import { getAppointments } from "@/features/schedule/schedule.service";
 import { useScheduleStore } from "@/features/schedule/schedule.store";
+import { ApiError } from "@/shared/api/api-error";
 
 vi.mock("@/features/schedule/schedule.service", () => ({
   getAppointments: vi.fn(),
@@ -83,13 +84,28 @@ describe("schedule store", () => {
   it("a failed load ends in error with its message and drops the previous day", async () => {
     getAppointmentsMock.mockResolvedValueOnce([appointment]);
     await useScheduleStore.getState().loadAppointments();
-    getAppointmentsMock.mockRejectedValueOnce(new Error("Failed to fetch"));
+    getAppointmentsMock.mockRejectedValueOnce(new ApiError(503, "Service Unavailable"));
 
     await expect(useScheduleStore.getState().loadAppointments()).resolves.toBeUndefined();
 
     expect(useScheduleStore.getState().status).toBe("error");
-    expect(useScheduleStore.getState().errorMessage).toBe("Failed to fetch");
+    expect(useScheduleStore.getState().errorMessage).toBe("Service Unavailable");
     expect(useScheduleStore.getState().appointments).toEqual([]);
+  });
+
+  it("an answer the schema rejects ends in error without its technical message", async () => {
+    const schemaResult = AppointmentSchema.safeParse({ ...appointment, kind: "Session" });
+    if (schemaResult.success) {
+      throw new Error("expected the schema to reject the appointment");
+    }
+    getAppointmentsMock.mockRejectedValueOnce(schemaResult.error);
+
+    await useScheduleStore.getState().loadAppointments();
+
+    expect(useScheduleStore.getState().status).toBe("error");
+    expect(useScheduleStore.getState().errorMessage).toBe(
+      "Something went wrong. Please try again later",
+    );
   });
 
   it("a retry after an error loads the day and clears the error", async () => {
