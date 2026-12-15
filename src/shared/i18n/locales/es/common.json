@@ -7,5 +7,11 @@
     "logOut": "Cerrar sesión"
   },
   "retry": "Reintentar",
-  "genericError": "Algo ha ido mal. Inténtalo de nuevo más tarde."
+  "genericError": "Algo ha ido mal. Inténtalo de nuevo más tarde.",
+  "close": "Cerrar",
+  "sidebar": {
+    "title": "Menú",
+    "description": "Navegación principal de la clínica",
+    "toggle": "Mostrar u ocultar el menú"
+  }
 }
