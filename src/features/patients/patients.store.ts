@@ -2,39 +2,42 @@ import { create } from "zustand";
 import type { Patient } from "@/features/patients/patients.schemas";
 import { getPatients } from "@/features/patients/patients.service";
 
+type LoadStatus = "idle" | "loading" | "success" | "error";
+
 interface PatientState {
   patients: Patient[];
-  isLoading: boolean;
+  status: LoadStatus;
+  errorMessage: string | null;
   loadPatients: () => Promise<void>;
   reset: () => void;
 }
 
-// A load still waiting for the api when the session ends must not bring the
-// previous user's patients back
-let resetCount = 0;
+// Only the latest load may write: an older one that answers late, or one still
+// waiting when the session ends, must not bring stale or another user's patients back
+let latestRequestId = 0;
 
 export const usePatientStore = create<PatientState>()((set) => ({
   patients: [],
-  isLoading: false,
+  status: "idle",
+  errorMessage: null,
   loadPatients: async () => {
-    const resetCountAtStart = resetCount;
-    set({ isLoading: true });
+    latestRequestId += 1;
+    const requestId = latestRequestId;
+    set({ status: "loading", errorMessage: null });
     try {
       const patients = await getPatients();
-      if (resetCountAtStart === resetCount) {
-        set({ patients });
+      if (requestId === latestRequestId) {
+        set({ patients, status: "success" });
       }
-    } catch {
-      // The store has no error state yet: keep the last list rather than an
-      // endless spinner, and an ended session is already sent to the login
-    } finally {
-      if (resetCountAtStart === resetCount) {
-        set({ isLoading: false });
+    } catch (error) {
+      if (requestId === latestRequestId) {
+        const errorMessage = error instanceof Error ? error.message : "Unknown error";
+        set({ status: "error", errorMessage });
       }
     }
   },
   reset: () => {
-    resetCount += 1;
-    set({ patients: [], isLoading: false });
+    latestRequestId += 1;
+    set({ patients: [], status: "idle", errorMessage: null });
   },
 }));
