@@ -10,9 +10,9 @@ import {
   SidebarContent,
   SidebarFooter,
 } from "@/shared/components/ui/sidebar";
-import { Activity, CalendarDays, Users } from "lucide-react";
+import { Activity, CalendarDays, LogOut, Users } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/features/auth/auth.store";
-import { LogOut } from "lucide-react";
 interface AppLayoutProps {
   children: ReactNode;
 }
@@ -20,6 +20,7 @@ interface AppLayoutProps {
 export function AppLayout({ children }: AppLayoutProps) {
   const logout = useAuthStore((state) => state.logout);
   const navigate = useNavigate();
+  const { t } = useTranslation();
   function handleLogout() {
     logout();
     navigate("/login");
@@ -30,7 +31,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         <SidebarHeader>
           <div className="flex items-center gap-2 text-xl font-bold text-primary animate-in fade-in duration-500">
             <Activity className="size-6" />
-            Rehabit
+            {t("appName")}
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -39,7 +40,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               <SidebarMenuButton asChild>
                 <Link to="/schedule">
                   <CalendarDays></CalendarDays>
-                  Schedule
+                  {t("nav.schedule")}
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -47,7 +48,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               <SidebarMenuButton asChild>
                 <Link to="/patients">
                   <Users></Users>
-                  Patients
+                  {t("nav.patients")}
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -56,7 +57,7 @@ export function AppLayout({ children }: AppLayoutProps) {
         <SidebarFooter>
           <SidebarMenuButton type="button" onClick={handleLogout}>
             <LogOut> </LogOut>
-            Log out
+            {t("nav.logOut")}
           </SidebarMenuButton>
         </SidebarFooter>
       </Sidebar>
