@@ -33,9 +33,9 @@ function renderLogin(entry: InitialEntry = "/login"): void {
 
 async function submitLogin(email: string, password: string): Promise<void> {
   const user = userEvent.setup();
-  await user.type(screen.getByLabelText("Email"), email);
-  await user.type(screen.getByLabelText("Password"), password);
-  await user.click(screen.getByRole("button", { name: "Log in" }));
+  await user.type(screen.getByLabelText("Correo electrónico"), email);
+  await user.type(screen.getByLabelText("Contraseña"), password);
+  await user.click(screen.getByRole("button", { name: "Iniciar sesión" }));
 }
 
 beforeEach(() => {
@@ -80,8 +80,10 @@ describe("LoginPage", () => {
 
     await submitLogin("lucia.ferrer@example.com", "wrong password");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Incorrect email or password");
-    expect(screen.getByRole("button", { name: "Log in" })).toBeEnabled();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "El correo o la contraseña no son correctos",
+    );
+    expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeEnabled();
     expect(storage.has("token")).toBe(false);
   });
 
@@ -92,7 +94,7 @@ describe("LoginPage", () => {
     await submitLogin("lucia.ferrer@example.com", "correct horse");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Something went wrong. Please try again later",
+      "Algo ha ido mal. Inténtalo de nuevo más tarde.",
     );
   });
 
@@ -103,16 +105,16 @@ describe("LoginPage", () => {
     await submitLogin("lucia.ferrer@example.com", "wrong password");
     await screen.findByRole("alert");
 
-    await userEvent.setup().click(screen.getByRole("button", { name: "Log in" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Iniciar sesión" }));
 
-    expect(screen.getByRole("button", { name: "Logging in..." })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Iniciando sesión…" })).toBeDisabled();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("confirms the new account after a registration", () => {
     renderLogin("/login?registered=1");
 
-    expect(screen.getByRole("status")).toHaveTextContent("Account created");
+    expect(screen.getByRole("status")).toHaveTextContent("Cuenta creada");
   });
 
   it("does not show the form to a user who is already logged in", () => {
@@ -121,6 +123,6 @@ describe("LoginPage", () => {
     renderLogin();
 
     expect(screen.getByText("Schedule page")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Correo electrónico")).not.toBeInTheDocument();
   });
 });
