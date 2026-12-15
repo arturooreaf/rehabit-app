@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ApiError } from "@/shared/api/api-error";
 import { loadErrorMessage } from "@/shared/api/load-error-message";
 
-const genericMessage = "Something went wrong. Please try again later";
+const genericMessage = "Algo ha ido mal. Inténtalo de nuevo más tarde.";
 
 describe("loadErrorMessage", () => {
   it("keeps the message the api sent", () => {

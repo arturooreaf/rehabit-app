@@ -87,7 +87,7 @@ describe("patient store", () => {
 
     expect(usePatientStore.getState().status).toBe("error");
     expect(usePatientStore.getState().errorMessage).toBe(
-      "Something went wrong. Please try again later",
+      "Algo ha ido mal. Inténtalo de nuevo más tarde.",
     );
   });
 
@@ -98,7 +98,7 @@ describe("patient store", () => {
 
     expect(usePatientStore.getState().status).toBe("error");
     expect(usePatientStore.getState().errorMessage).toBe(
-      "Something went wrong. Please try again later",
+      "Algo ha ido mal. Inténtalo de nuevo más tarde.",
     );
   });
 

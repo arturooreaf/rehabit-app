@@ -104,7 +104,7 @@ describe("schedule store", () => {
 
     expect(useScheduleStore.getState().status).toBe("error");
     expect(useScheduleStore.getState().errorMessage).toBe(
-      "Something went wrong. Please try again later",
+      "Algo ha ido mal. Inténtalo de nuevo más tarde.",
     );
   });
 

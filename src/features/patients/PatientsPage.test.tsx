@@ -84,7 +84,7 @@ describe("PatientsPage", () => {
     render(<PatientsPage />);
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Something went wrong. Please try again later");
+    expect(alert).toHaveTextContent("Algo ha ido mal. Inténtalo de nuevo más tarde.");
     expect(alert).not.toHaveTextContent("Failed to fetch");
   });
 });
