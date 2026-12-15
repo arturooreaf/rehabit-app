@@ -5,6 +5,7 @@ import {
   getToken,
   saveRefreshedToken,
   getSessionEpoch,
+  setToken,
 } from "@/shared/auth/token-storage";
 
 vi.mock("@/shared/config/env", () => ({
@@ -112,6 +113,28 @@ describe("refreshAccessToken", () => {
 
     await expect(pending).resolves.toBeNull();
     expect(getToken()).toBeNull();
+  });
+
+  it("a refresh from a new session does not join one left over from the old session", async () => {
+    let answerOldRefresh: (response: Response) => void = () => {};
+    fetchMock
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          answerOldRefresh = resolve;
+        }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, { token: "renewed-new-session" }));
+
+    const oldRefresh = refreshAccessToken("old-access");
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    clearToken();
+    setToken("new-session-access");
+    const newRefresh = refreshAccessToken("new-session-access");
+    answerOldRefresh(jsonResponse(200, { token: "old-session-renewed" }));
+
+    await expect(oldRefresh).resolves.toBeNull();
+    await expect(newRefresh).resolves.toBe("renewed-new-session");
+    expect(getToken()).toBe("renewed-new-session");
   });
 });
 

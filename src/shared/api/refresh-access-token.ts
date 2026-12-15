@@ -4,7 +4,7 @@ import { getSessionEpoch, getToken, saveRefreshedToken } from "@/shared/auth/tok
 
 const RefreshResponseSchema = z.object({ token: z.string() });
 
-let refreshInFlight: Promise<string | null> | null = null;
+let refreshInFlight: { epoch: number; promise: Promise<string | null> } | null = null;
 
 async function requestNewAccessToken(): Promise<string | null> {
   try {
@@ -55,11 +55,18 @@ function refreshInOneTabAtATime(failedToken: string | null): Promise<string | nu
 // would send the same old token twice and the api would revoke the session.
 // Every caller in this tab shares the refresh that is already running, and
 // the Web Locks api keeps other tabs from refreshing at the same time.
+// A refresh from an ended session resolves to null, so a caller from a newer
+// session must not join it or that null would end the newer session as well.
 export function refreshAccessToken(failedToken: string | null): Promise<string | null> {
-  if (!refreshInFlight) {
-    refreshInFlight = refreshInOneTabAtATime(failedToken).finally(() => {
-      refreshInFlight = null;
-    });
+  const epoch = getSessionEpoch();
+  if (refreshInFlight?.epoch === epoch) {
+    return refreshInFlight.promise;
   }
-  return refreshInFlight;
+  const promise = refreshInOneTabAtATime(failedToken).finally(() => {
+    if (refreshInFlight?.promise === promise) {
+      refreshInFlight = null;
+    }
+  });
+  refreshInFlight = { epoch, promise };
+  return promise;
 }
