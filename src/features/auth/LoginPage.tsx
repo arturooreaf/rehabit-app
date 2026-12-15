@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
-import { useAuthStore } from "@/features/auth/auth.store";
+import { useAuthStore, type LoginOutcome } from "@/features/auth/auth.store";
 import { getRedirectTarget } from "@/features/auth/redirect-target";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -11,7 +11,7 @@ import { AuthLayout } from "@/shared/layouts/AuthLayout";
 export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [failedOutcome, setFailedOutcome] = useState<Exclude<LoginOutcome, "ok"> | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const token = useAuthStore((state) => state.token);
   const login = useAuthStore((state) => state.login);
@@ -19,18 +19,24 @@ export function LoginPage() {
   const justRegistered = searchParams.get("registered") === "1";
   const location = useLocation();
   const { t } = useTranslation(["auth", "common"]);
+  const errorId = useId();
+  // Only wrong credentials point at the fields; a network failure is not the user's input
+  const areFieldsInvalid = failedOutcome === "invalid_credentials";
+  let errorMessage = "";
+  if (failedOutcome === "invalid_credentials") {
+    errorMessage = t("login.invalidCredentials");
+  } else if (failedOutcome === "failed") {
+    errorMessage = t("common:genericError");
+  }
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    setErrorMessage("");
+    setFailedOutcome(null);
     setIsSubmitting(true);
     const outcome = await login(email, password);
     setIsSubmitting(false);
-    if (outcome === "invalid_credentials") {
-      setErrorMessage(t("login.invalidCredentials"));
-    } else if (outcome === "failed") {
-      setErrorMessage(t("common:genericError"));
-    }
+    // On success the token is stored and the render below redirects
+    setFailedOutcome(outcome === "ok" ? null : outcome);
   }
 
   // A successful login stores the token, so this also covers the redirect
@@ -57,6 +63,10 @@ export function LoginPage() {
             <Label htmlFor="email">{t("fields.email")}</Label>
             <Input
               id="email"
+              autoComplete="email"
+              required
+              aria-invalid={areFieldsInvalid}
+              aria-describedby={errorMessage ? errorId : undefined}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -67,6 +77,10 @@ export function LoginPage() {
             <Input
               type="password"
               id="password"
+              autoComplete="current-password"
+              required
+              aria-invalid={areFieldsInvalid}
+              aria-describedby={errorMessage ? errorId : undefined}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -80,7 +94,7 @@ export function LoginPage() {
           </Button>
 
           {errorMessage && (
-            <p role="alert" className="text-sm text-destructive">
+            <p id={errorId} role="alert" className="text-sm text-destructive">
               {errorMessage}
             </p>
           )}

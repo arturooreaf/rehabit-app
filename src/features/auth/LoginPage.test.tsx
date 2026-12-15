@@ -87,6 +87,42 @@ describe("LoginPage", () => {
     expect(storage.has("token")).toBe(false);
   });
 
+  it("marks both fields as wrong and links them to the message on a 401", async () => {
+    loginMock.mockRejectedValue(new ApiError(401, "Invalid credentials"));
+    renderLogin();
+
+    await submitLogin("lucia.ferrer@example.com", "wrong password");
+    await screen.findByRole("alert");
+
+    for (const label of ["Correo electrónico", "Contraseña"]) {
+      const field = screen.getByLabelText(label);
+      expect(field).toBeInvalid();
+      expect(field).toHaveAccessibleDescription("El correo o la contraseña no son correctos");
+    }
+  });
+
+  it("does not blame the fields when the failure is not about the credentials", async () => {
+    loginMock.mockRejectedValue(new TypeError("Failed to fetch"));
+    renderLogin();
+
+    await submitLogin("lucia.ferrer@example.com", "correct horse");
+    await screen.findByRole("alert");
+
+    expect(screen.getByLabelText("Correo electrónico")).toHaveAttribute("aria-invalid", "false");
+    expect(screen.getByLabelText("Contraseña")).toHaveAccessibleDescription(
+      "Algo ha ido mal. Inténtalo de nuevo más tarde.",
+    );
+  });
+
+  it("does not send the form while a field is empty", async () => {
+    renderLogin();
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Iniciar sesión" }));
+
+    expect(screen.getByLabelText("Correo electrónico")).toBeRequired();
+    expect(loginMock).not.toHaveBeenCalled();
+  });
+
   it("shows a generic message when the login fails for any other reason", async () => {
     loginMock.mockRejectedValue(new TypeError("Failed to fetch"));
     renderLogin();
