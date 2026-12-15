@@ -22,10 +22,12 @@ function LoginPage() {
     e.preventDefault();
     setErrorMessage("");
     setIsSubmitting(true);
-    const ok = await login(email, password);
+    const outcome = await login(email, password);
     setIsSubmitting(false);
-    if (!ok) {
+    if (outcome === "invalid_credentials") {
       setErrorMessage("Incorrect email or password");
+    } else if (outcome === "failed") {
+      setErrorMessage("Something went wrong. Please try again later");
     }
   }
 

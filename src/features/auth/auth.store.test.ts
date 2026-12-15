@@ -42,21 +42,37 @@ describe("auth store", () => {
   it("a successful login saves the token", async () => {
     loginMock.mockResolvedValue("login-access");
 
-    const ok = await useAuthStore.getState().login("ana.ruiz@example.com", "secret-pass");
+    const outcome = await useAuthStore.getState().login("ana.ruiz@example.com", "secret-pass");
 
-    expect(ok).toBe(true);
+    expect(outcome).toBe("ok");
     expect(useAuthStore.getState().token).toBe("login-access");
     expect(getToken()).toBe("login-access");
   });
 
-  it("a failed login keeps the current token", async () => {
+  it("wrong credentials keep the current token", async () => {
     storage.set("token", "login-access");
     loginMock.mockRejectedValue(new ApiError(401, "Invalid credentials"));
 
-    const ok = await useAuthStore.getState().login("ana.ruiz@example.com", "wrong-pass");
+    const outcome = await useAuthStore.getState().login("ana.ruiz@example.com", "wrong-pass");
 
-    expect(ok).toBe(false);
+    expect(outcome).toBe("invalid_credentials");
     expect(getToken()).toBe("login-access");
+  });
+
+  it("a server error is reported as failed, not as wrong credentials", async () => {
+    loginMock.mockRejectedValue(new ApiError(500, "Error logging in"));
+
+    const outcome = await useAuthStore.getState().login("ana.ruiz@example.com", "secret-pass");
+
+    expect(outcome).toBe("failed");
+  });
+
+  it("an api that cannot be reached is reported as failed", async () => {
+    loginMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    const outcome = await useAuthStore.getState().login("ana.ruiz@example.com", "secret-pass");
+
+    expect(outcome).toBe("failed");
   });
 
   it("follows a token renewed outside the store", () => {

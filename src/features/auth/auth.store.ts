@@ -8,6 +8,8 @@ import { ApiError } from "@/shared/api/api-error";
 import { refreshAccessToken } from "@/shared/api/refresh-access-token";
 import { clearToken, getToken, setToken, subscribeToToken } from "@/shared/auth/token-storage";
 
+export type LoginOutcome = "ok" | "invalid_credentials" | "failed";
+
 export type RegisterOutcome = "registered" | "email_taken" | "failed";
 
 // Without a saved token the refresh cookie may still hold a session, so the
@@ -18,7 +20,7 @@ interface AuthState {
   token: string | null;
   sessionRestore: SessionRestore;
   restoreSession: () => Promise<void>;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<LoginOutcome>;
   register: (name: string, email: string, password: string) => Promise<RegisterOutcome>;
   logout: () => void;
 }
@@ -43,9 +45,12 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   login: async (email, password) => {
     try {
       setToken(await loginRequest(email, password));
-      return true;
-    } catch {
-      return false;
+      return "ok";
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        return "invalid_credentials";
+      }
+      return "failed";
     }
   },
   register: async (name, email, password) => {
