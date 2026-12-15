@@ -1,10 +1,10 @@
 import { create } from "zustand";
 import {
-  EmailAlreadyRegisteredError,
   login as loginRequest,
   logout as logoutRequest,
   register as registerRequest,
 } from "@/features/auth/auth.service";
+import { ApiError } from "@/shared/api/api-error";
 import { refreshAccessToken } from "@/shared/api/refresh-access-token";
 import { clearToken, getToken, setToken, subscribeToToken } from "@/shared/auth/token-storage";
 
@@ -42,8 +42,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   },
   login: async (email, password) => {
     try {
-      const result = await loginRequest(email, password);
-      setToken(result.token);
+      setToken(await loginRequest(email, password));
       return true;
     } catch {
       return false;
@@ -54,7 +53,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       await registerRequest(name, email, password);
       return "registered";
     } catch (error) {
-      if (error instanceof EmailAlreadyRegisteredError) {
+      if (error instanceof ApiError && error.status === 409) {
         return "email_taken";
       }
       return "failed";

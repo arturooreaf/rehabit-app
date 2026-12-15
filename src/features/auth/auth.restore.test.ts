@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { refreshAccessToken } from "@/shared/api/refresh-access-token";
 
 vi.mock("@/features/auth/auth.service", () => ({
-  EmailAlreadyRegisteredError: class extends Error {},
   login: vi.fn(),
   logout: vi.fn(),
   register: vi.fn(),

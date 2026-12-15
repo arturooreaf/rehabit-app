@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { login, logout } from "@/features/auth/auth.service";
+import { login, logout, register } from "@/features/auth/auth.service";
 import { useAuthStore } from "@/features/auth/auth.store";
+import { ApiError } from "@/shared/api/api-error";
 import { getToken, saveRefreshedToken, getSessionEpoch } from "@/shared/auth/token-storage";
 
 const storage = vi.hoisted(() => {
@@ -14,16 +15,14 @@ const storage = vi.hoisted(() => {
 });
 
 vi.mock("@/features/auth/auth.service", () => ({
-  EmailAlreadyRegisteredError: class extends Error {},
   login: vi.fn(),
   logout: vi.fn(),
   register: vi.fn(),
 }));
 
 const loginMock = vi.mocked(login);
+const registerMock = vi.mocked(register);
 const logoutMock = vi.mocked(logout);
-
-const user = { id: 1, email: "ana.ruiz@example.com", name: "Ana Ruiz" };
 
 beforeEach(() => {
   logoutMock.mockResolvedValue(undefined);
@@ -31,6 +30,7 @@ beforeEach(() => {
 
 afterEach(() => {
   loginMock.mockReset();
+  registerMock.mockReset();
   logoutMock.mockReset();
 });
 
@@ -40,7 +40,7 @@ describe("auth store", () => {
   });
 
   it("a successful login saves the token", async () => {
-    loginMock.mockResolvedValue({ token: "login-access", user });
+    loginMock.mockResolvedValue("login-access");
 
     const ok = await useAuthStore.getState().login("ana.ruiz@example.com", "secret-pass");
 
@@ -51,7 +51,7 @@ describe("auth store", () => {
 
   it("a failed login keeps the current token", async () => {
     storage.set("token", "login-access");
-    loginMock.mockRejectedValue(new Error("Email or password incorrect"));
+    loginMock.mockRejectedValue(new ApiError(401, "Invalid credentials"));
 
     const ok = await useAuthStore.getState().login("ana.ruiz@example.com", "wrong-pass");
 
@@ -71,5 +71,35 @@ describe("auth store", () => {
     expect(useAuthStore.getState().token).toBeNull();
     expect(storage.has("token")).toBe(false);
     expect(logoutMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("a new account is reported as registered", async () => {
+    registerMock.mockResolvedValue({ id: 2, email: "ana.ruiz@example.com", name: "Ana Ruiz" });
+
+    const outcome = await useAuthStore
+      .getState()
+      .register("Ana Ruiz", "ana.ruiz@example.com", "secret-pass");
+
+    expect(outcome).toBe("registered");
+  });
+
+  it("an email the api already has is reported as taken", async () => {
+    registerMock.mockRejectedValue(new ApiError(409, "Email is already registered"));
+
+    const outcome = await useAuthStore
+      .getState()
+      .register("Ana Ruiz", "ana.ruiz@example.com", "secret-pass");
+
+    expect(outcome).toBe("email_taken");
+  });
+
+  it("any other registration error is reported as failed", async () => {
+    registerMock.mockRejectedValue(new ApiError(500, "Error registering user"));
+
+    const outcome = await useAuthStore
+      .getState()
+      .register("Ana Ruiz", "ana.ruiz@example.com", "secret-pass");
+
+    expect(outcome).toBe("failed");
   });
 });
