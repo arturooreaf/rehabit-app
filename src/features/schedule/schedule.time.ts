@@ -1,9 +1,13 @@
 // Spanish as written in Spain, the only language the app ships
 const displayLocale = "es-ES";
 
+// A wrong time would otherwise turn into NaN and silently break every total
 export function toMinutes(time: string): number {
-  const [hours, minutes] = time.split(":").map(Number);
-  return (hours ?? 0) * 60 + (minutes ?? 0);
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+  if (!match) {
+    throw new RangeError(`Expected a HH:MM time, got "${time}"`);
+  }
+  return Number(match[1]) * 60 + Number(match[2]);
 }
 
 export function formatDuration(totalMinutes: number): string {
