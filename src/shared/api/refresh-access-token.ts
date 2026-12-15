@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { env } from "@/shared/config/env";
+import { apiUrl } from "@/shared/api/api-url";
 import { getSessionEpoch, getToken, saveRefreshedToken } from "@/shared/auth/token-storage";
 
 const RefreshResponseSchema = z.object({ token: z.string() });
@@ -8,7 +8,7 @@ let refreshInFlight: { epoch: number; promise: Promise<string | null> } | null =
 
 async function requestNewAccessToken(): Promise<string | null> {
   try {
-    const response = await fetch(`${env.VITE_API_URL}/auth/refresh`, {
+    const response = await fetch(apiUrl("/auth/refresh"), {
       method: "POST",
       credentials: "include",
     });

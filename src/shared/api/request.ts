@@ -1,4 +1,4 @@
-import { env } from "@/shared/config/env";
+import { apiUrl } from "@/shared/api/api-url";
 import { refreshAccessToken } from "@/shared/api/refresh-access-token";
 import { clearToken, getSessionEpoch, getToken } from "@/shared/auth/token-storage";
 
@@ -15,7 +15,7 @@ function sendWithToken(path: string, token: string | null): Promise<Response> {
   if (token !== null) {
     headers.Authorization = `Bearer ${token}`;
   }
-  return fetch(`${env.VITE_API_URL}${path}`, { headers });
+  return fetch(apiUrl(path), { headers });
 }
 
 export async function request(path: string): Promise<Response> {
