@@ -44,10 +44,13 @@ export function SchedulePage() {
   const goToToday = useScheduleStore((state) => state.goToToday);
   const { t } = useTranslation(["schedule", "common"]);
 
-  // Changing the day loads it from the store; the page only loads on mount
+  const now = useNow(60_000);
+  // Changing the day loads it from the store; the page loads on mount and again
+  // at midnight, when "today" in the header moves on and the list must follow it
+  const todayKey = now.toDateString();
   useEffect(() => {
     void loadAppointments();
-  }, [loadAppointments]);
+  }, [loadAppointments, todayKey]);
 
   const kindBarClass: Record<AppointmentKind, string> = {
     assessment: "bg-violet-500",
@@ -56,7 +59,6 @@ export function SchedulePage() {
   };
   const loadingRows = 4;
 
-  const now = useNow(60_000);
   const shownDate = selectedDate ?? now;
   const isToday = isSameDay(shownDate, now);
   const nowMinutes = now.getHours() * 60 + now.getMinutes();

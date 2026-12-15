@@ -115,6 +115,21 @@ describe("SchedulePage", () => {
     expect(screen.queryByText("En curso")).not.toBeInTheDocument();
   });
 
+  it("loads the new day when a page left open on today passes midnight", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.setSystemTime(new Date(2026, 11, 14, 23, 59, 30));
+    getAppointmentsMock.mockResolvedValue([appointment]);
+    render(<SchedulePage />);
+    await act(async () => {});
+
+    await act(async () => {
+      vi.advanceTimersByTime(60_000);
+    });
+
+    expect(getAppointmentsMock).toHaveBeenCalledTimes(2);
+    expect(getAppointmentsMock).toHaveBeenLastCalledWith(new Date(2026, 11, 15, 0, 0, 30));
+  });
+
   it("lists the appointments in order with their times and labels the summary", async () => {
     getAppointmentsMock.mockResolvedValue([
       appointment,
