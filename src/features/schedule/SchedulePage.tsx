@@ -27,7 +27,7 @@ function getStatus(appointment: Appointment, nowMinutes: number): AppointmentSta
   return "upcoming";
 }
 
-function SchedulePage() {
+export function SchedulePage() {
   const selectedDate = useScheduleStore((state) => state.selectedDate);
   const appointments = useScheduleStore((state) => state.appointments);
   const status = useScheduleStore((state) => state.status);
@@ -222,5 +222,3 @@ function SummaryCard({ label, value, isLoading }: SummaryCardProps) {
     </Card>
   );
 }
-
-export default SchedulePage;

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import SchedulePage from "@/features/schedule/SchedulePage";
+import { SchedulePage } from "@/features/schedule/SchedulePage";
 import type { Appointment } from "@/features/schedule/schedule.schemas";
 import { getAppointments } from "@/features/schedule/schedule.service";
 import { useScheduleStore } from "@/features/schedule/schedule.store";

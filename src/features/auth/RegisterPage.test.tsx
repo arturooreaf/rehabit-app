@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import RegisterPage from "@/features/auth/RegisterPage";
+import { RegisterPage } from "@/features/auth/RegisterPage";
 import { register } from "@/features/auth/auth.service";
 import { ApiError } from "@/shared/api/api-error";
 

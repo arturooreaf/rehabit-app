@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, type InitialEntry } from "react-router-dom";
-import LoginPage from "@/features/auth/LoginPage";
+import { LoginPage } from "@/features/auth/LoginPage";
 import { login } from "@/features/auth/auth.service";
 import { useAuthStore } from "@/features/auth/auth.store";
 import { ApiError } from "@/shared/api/api-error";

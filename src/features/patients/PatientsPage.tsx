@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 
-function PatientsPage() {
+export function PatientsPage() {
   const patients = usePatientStore((state) => state.patients);
   const status = usePatientStore((state) => state.status);
   const errorMessage = usePatientStore((state) => state.errorMessage);
@@ -121,5 +121,3 @@ function PatientsPage() {
     </div>
   );
 }
-
-export default PatientsPage;

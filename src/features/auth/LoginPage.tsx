@@ -8,7 +8,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { AuthLayout } from "@/shared/layouts/AuthLayout";
 
-function LoginPage() {
+export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -98,5 +98,3 @@ function LoginPage() {
     </AuthLayout>
   );
 }
-
-export default LoginPage;

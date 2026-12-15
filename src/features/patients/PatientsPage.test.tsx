@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import PatientsPage from "@/features/patients/PatientsPage";
+import { PatientsPage } from "@/features/patients/PatientsPage";
 import type { Patient } from "@/features/patients/patients.schemas";
 import { getPatients } from "@/features/patients/patients.service";
 import { usePatientStore } from "@/features/patients/patients.store";
