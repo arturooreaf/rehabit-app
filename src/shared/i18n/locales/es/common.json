@@ -1,0 +1,11 @@
+{
+  "appName": "Rehabit",
+  "tagline": "La agenda de tu clínica de fisioterapia",
+  "nav": {
+    "schedule": "Agenda",
+    "patients": "Pacientes",
+    "logOut": "Cerrar sesión"
+  },
+  "retry": "Reintentar",
+  "genericError": "Algo ha ido mal. Inténtalo de nuevo más tarde."
+}
