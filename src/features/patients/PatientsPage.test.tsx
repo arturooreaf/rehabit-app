@@ -1,53 +1,90 @@
-import { describe, expect, it, vi } from "vitest";
-import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import PatientsPage from "@/features/patients/PatientsPage";
 import type { Patient } from "@/features/patients/patients.schemas";
+import { getPatients } from "@/features/patients/patients.service";
+import { usePatientStore } from "@/features/patients/patients.store";
+import { ApiError } from "@/shared/api/api-error";
 
-interface PatientsPageState {
-  patients: Patient[];
-  status: "idle" | "loading" | "success" | "error";
-  errorMessage: string | null;
-  loadPatients: () => Promise<void>;
-}
-
-// Server rendering reads a zustand store's initial state only, so the test
-// hands the page a plain state it can change between renders
-const patientState = vi.hoisted(() => ({ current: {} as PatientsPageState }));
-
-vi.mock("@/features/patients/patients.store", () => ({
-  usePatientStore: <T,>(selector: (state: PatientsPageState) => T): T =>
-    selector(patientState.current),
+vi.mock("@/features/patients/patients.service", () => ({
+  getPatients: vi.fn(),
 }));
 
-function renderPatients(state: Omit<PatientsPageState, "loadPatients">): string {
-  patientState.current = { ...state, loadPatients: async () => {} };
-  return renderToString(<PatientsPage />);
+const getPatientsMock = vi.mocked(getPatients);
+
+const patients: Patient[] = [
+  { id: 1, name: "Lucía Ferrer", age: 34, diagnosis: "Ankle sprain", ownerId: 7 },
+  { id: 2, name: "Tomás Rivera", age: 51, diagnosis: null, ownerId: 7 },
+];
+
+function hasSkeletons(container: HTMLElement): boolean {
+  return container.querySelector('[data-slot="skeleton"]') !== null;
 }
 
+afterEach(() => {
+  usePatientStore.getState().reset();
+  getPatientsMock.mockReset();
+});
+
 describe("PatientsPage", () => {
-  it("shows loading, not the empty state, before the first load", () => {
-    const html = renderPatients({ patients: [], status: "idle", errorMessage: null });
+  it("shows loading, not the empty state, while the first load runs", () => {
+    getPatientsMock.mockReturnValue(new Promise(() => {}));
 
-    expect(html).not.toContain("No patients yet");
-    expect(html).toContain('data-slot="skeleton"');
+    const { container } = render(<PatientsPage />);
+
+    expect(hasSkeletons(container)).toBe(true);
+    expect(screen.queryByText("No patients yet")).not.toBeInTheDocument();
+    expect(getPatientsMock).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the empty state once an empty list arrives", () => {
-    const html = renderPatients({ patients: [], status: "success", errorMessage: null });
+  it("shows the empty state once an empty list arrives", async () => {
+    getPatientsMock.mockResolvedValue([]);
 
-    expect(html).toContain("No patients yet");
+    const { container } = render(<PatientsPage />);
+
+    expect(await screen.findByText("No patients yet")).toBeInTheDocument();
+    expect(hasSkeletons(container)).toBe(false);
   });
 
-  it("shows the error and a retry button when the load fails", () => {
-    const html = renderPatients({
-      patients: [],
-      status: "error",
-      errorMessage: "Failed to fetch",
-    });
+  it("lists every patient with initials, age and diagnosis", async () => {
+    getPatientsMock.mockResolvedValue(patients);
 
-    expect(html).toContain("Could not load the patients");
-    expect(html).toContain("Failed to fetch");
-    expect(html).toContain("Retry");
-    expect(html).not.toContain("No patients yet");
+    render(<PatientsPage />);
+
+    const lucia = await screen.findByRole("row", { name: /Lucía Ferrer/ });
+    expect(within(lucia).getByText("LF")).toBeInTheDocument();
+    expect(within(lucia).getByText("34")).toBeInTheDocument();
+    expect(within(lucia).getByText("Ankle sprain")).toBeInTheDocument();
+    const tomas = screen.getByRole("row", { name: /Tomás Rivera/ });
+    expect(within(tomas).getByText("—")).toBeInTheDocument();
+    expect(screen.getByText("2 patients")).toBeInTheDocument();
+  });
+
+  it("shows the api message and loads again when the user retries", async () => {
+    getPatientsMock.mockRejectedValueOnce(new ApiError(503, "The clinic server is restarting"));
+    getPatientsMock.mockResolvedValueOnce(patients);
+    render(<PatientsPage />);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Could not load the patients");
+    expect(alert).toHaveTextContent("The clinic server is restarting");
+    expect(screen.queryByText("No patients yet")).not.toBeInTheDocument();
+
+    await userEvent.setup().click(within(alert).getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByRole("row", { name: /Lucía Ferrer/ })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(getPatientsMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("hides technical errors behind a readable message", async () => {
+    getPatientsMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    render(<PatientsPage />);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Something went wrong. Please try again later");
+    expect(alert).not.toHaveTextContent("Failed to fetch");
   });
 });
