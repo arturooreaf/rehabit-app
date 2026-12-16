@@ -78,7 +78,7 @@ More detail in [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
 ## Security decisions
 
-- **Token storage:** the access token is kept in `localStorage` so the session survives a reload (being wired up together with revocable sessions). The trade-offs and the mitigations (no raw HTML rendering, the token is never logged and is cleared on a 401) are recorded in [ADR 0001](docs/adr/0001-jwt-en-localstorage.md).
+- **Token storage:** the access token lives only in memory. On every page load the session is restored from the api's `httpOnly` refresh cookie, tabs tell each other about login and logout without ever sending the token, and login, logout and refresh run one at a time across tabs. Recorded in [ADR 0002](docs/adr/0002-token-en-memoria.md), which replaces [ADR 0001](docs/adr/0001-jwt-en-localstorage.md).
 - **No secrets in `VITE_*` variables**: anything with that prefix ends up in the browser.
 - **Demo data only**: the UI never shows real patient data.
 

@@ -24,7 +24,7 @@ React 19 · TypeScript 6 `strict` · Vite 8 + React Compiler · react-router-dom
 
 ## Non-Negotiable Requirements
 
-- **The JWT is stored in `localStorage`** (see [`docs/adr/0001-jwt-en-localstorage.md`](docs/adr/0001-jwt-en-localstorage.md)). Therefore: never `dangerouslySetInnerHTML`, never log the token, clear it on a 401, and every protected call goes through a single `fetch` that adds `Authorization: Bearer`. Nothing else from the session and no patient data in `localStorage`
+- **The access token lives only in memory** (see [`docs/adr/0002-token-en-memoria.md`](docs/adr/0002-token-en-memoria.md)). Never write it to `localStorage` or `sessionStorage`, never send it to other tabs, never log it, never `dangerouslySetInnerHTML`, and every protected call goes through a single `fetch` that adds `Authorization: Bearer`. No session or patient data in browser storage
 - **No `any`**
 - **No visible text hard-coded in a `.tsx`.** Everything goes through i18n in `src/shared/i18n/locales/es/*.json`
 - **Accessibility:** `button` for actions, `Link` for navigation, every input with its `label`, everything usable with the keyboard
