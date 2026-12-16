@@ -45,8 +45,6 @@ export function SchedulePage() {
   const { t } = useTranslation(["schedule", "common"]);
 
   const now = useNow(60_000);
-  // Changing the day loads it from the store; the page loads on mount and again
-  // at midnight, when "today" in the header moves on and the list must follow it
   const todayKey = now.toDateString();
   useEffect(() => {
     void loadAppointments();
@@ -62,7 +60,6 @@ export function SchedulePage() {
   const shownDate = selectedDate ?? now;
   const isToday = isSameDay(shownDate, now);
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  // idle counts as loading so the empty state does not flash before the first answer
   const isLoading = status === "idle" || status === "loading";
   const isEmpty = status === "success" && appointments.length === 0;
 
@@ -95,7 +92,6 @@ export function SchedulePage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">{t("heading")}</h1>
-            {/* The appointments are invented in schedule.service.ts until the api has them */}
             <Badge variant="outline">{t("demoBadge")}</Badge>
           </div>
           <p className="text-sm text-muted-foreground">{formatLongDate(shownDate)}</p>
@@ -145,7 +141,6 @@ export function SchedulePage() {
 
       <Card aria-busy={isLoading}>
         <CardContent className="divide-y">
-          {/* Kept mounted so screen readers hear the text change instead of a new node appearing */}
           <p role="status" className="sr-only">
             {isLoading ? t("common:loading") : ""}
           </p>
@@ -215,10 +210,8 @@ export function SchedulePage() {
                       {appointment.type} · {formatDuration(durationMinutes)}
                     </p>
                   </div>
-                  {/* Stacked on phones so the patient name keeps most of the row */}
                   <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
                     {appointmentStatus === "now" && <Badge>{t("inProgress")}</Badge>}
-                    {/* The faded row alone would say nothing to someone who cannot see it */}
                     {appointmentStatus === "done" && (
                       <Badge variant="outline">{t("finished")}</Badge>
                     )}
@@ -242,7 +235,6 @@ interface SummaryCardProps {
 
 function SummaryCard({ label, value, isLoading }: SummaryCardProps) {
   return (
-    // dt and dd sit right inside the card because a dl only allows one wrapping div per pair
     <Card className="gap-1">
       <dt className="px-(--card-spacing) text-sm text-muted-foreground">{label}</dt>
       <dd className="truncate px-(--card-spacing) text-xl font-semibold">

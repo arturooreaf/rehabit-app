@@ -99,7 +99,6 @@ describe("SchedulePage", () => {
   });
 
   it("stops showing an appointment as in progress once its end time passes", async () => {
-    // Only the clock and the interval are faked: Testing Library still needs real timeouts
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
     vi.setSystemTime(new Date(2026, 11, 14, 9, 40));
     getAppointmentsMock.mockResolvedValue([appointment]);

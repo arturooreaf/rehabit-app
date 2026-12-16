@@ -22,7 +22,6 @@ function sentInit(): RequestInit {
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
-  // A token left by an older session must never reach the auth endpoints
   vi.stubGlobal("localStorage", {
     getItem: () => "stale-access",
     setItem: () => {},

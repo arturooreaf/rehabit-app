@@ -107,7 +107,6 @@ describe("PatientsPage", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent("Cargando…");
 
-    // The initials repeat the name next to them, so they are hidden from screen readers
     const cell = await screen.findByRole("cell", { name: "Lucía Ferrer" });
     expect(screen.getByRole("table", { name: "Pacientes" })).toContainElement(cell);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();

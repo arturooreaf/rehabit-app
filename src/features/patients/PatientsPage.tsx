@@ -28,7 +28,6 @@ export function PatientsPage() {
   }, [loadPatients]);
 
   const loadingRows = 5;
-  // idle counts as loading so the empty state does not flash before the first answer
   const isLoading = status === "idle" || status === "loading";
   const isEmpty = status === "success" && patients.length === 0;
 
@@ -50,7 +49,6 @@ export function PatientsPage() {
 
       <Card aria-busy={isLoading}>
         <CardContent>
-          {/* Kept mounted so screen readers hear the text change instead of a new node appearing */}
           <p role="status" className="sr-only">
             {isLoading ? t("common:loading") : ""}
           </p>
