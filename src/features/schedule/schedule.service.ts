@@ -11,8 +11,6 @@ export async function getAppointments(date: Date): Promise<Appointment[]> {
     return [];
   }
 
-  // Fake data until the back has an appointments endpoint filtered by owner.
-  // It goes through the same schema the api answer will, so swapping it changes nothing else
   const fakeAppointments: unknown[] = [
     {
       id: 1,

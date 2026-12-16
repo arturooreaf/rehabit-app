@@ -51,7 +51,6 @@ export function AppLayout({ children }: AppLayoutProps) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        {/* Below 768px the sidebar is a closed drawer, so this button is the only way to navigate */}
         <header className="flex h-14 items-center gap-2 border-b px-6 lg:px-8">
           <SidebarTrigger />
           <span className="font-semibold text-primary md:hidden">{t("appName")}</span>
@@ -69,15 +68,12 @@ interface NavItemProps {
 }
 
 function NavItem({ to, icon: Icon, label }: NavItemProps) {
-  // NavLink sets aria-current itself on the section and anything under it;
-  // end: false gives the highlight that same answer
   const isActive = useMatch({ path: to, end: false }) !== null;
   const { setOpenMobile } = useSidebar();
 
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={isActive}>
-        {/* On phones the menu is a drawer over the page, so it closes once a section is picked */}
         <NavLink to={to} onClick={() => setOpenMobile(false)}>
           <Icon />
           {label}

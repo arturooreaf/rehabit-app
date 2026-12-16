@@ -143,8 +143,6 @@
   }
 }
 
-/* Covers the animations that come with the shadcn components (drawer, tooltips),
-   which do not use the motion-safe variant */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

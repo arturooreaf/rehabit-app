@@ -30,6 +30,5 @@ export function RequireAuth({ children }: RequireAuthProps) {
     );
   }
 
-  // The login page sends the user back here once the session starts
   return <Navigate to="/login" replace state={{ from: location }} />;
 }

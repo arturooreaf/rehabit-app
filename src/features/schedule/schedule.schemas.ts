@@ -13,7 +13,6 @@ export const AppointmentSchema = z
     type: z.string().min(1),
     kind: AppointmentKindSchema,
   })
-  // Zero-padded HH:MM strings sort like the times they stand for
   .refine((appointment) => appointment.startTime < appointment.endTime, {
     message: "An appointment must end after it starts",
     path: ["endTime"],

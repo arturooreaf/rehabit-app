@@ -20,7 +20,6 @@ export function LoginPage() {
   const location = useLocation();
   const { t } = useTranslation(["auth", "common"]);
   const errorId = useId();
-  // Only wrong credentials point at the fields; a network failure is not the user's input
   const areFieldsInvalid = failedOutcome === "invalid_credentials";
   let errorMessage = "";
   if (failedOutcome === "invalid_credentials") {
@@ -35,12 +34,9 @@ export function LoginPage() {
     setIsSubmitting(true);
     const outcome = await login(email, password);
     setIsSubmitting(false);
-    // On success the token is stored and the render below redirects
     setFailedOutcome(outcome === "ok" ? null : outcome);
   }
 
-  // A successful login stores the token, so this also covers the redirect
-  // after submitting the form
   if (token) {
     return <Navigate to={getRedirectTarget(location.state)} replace />;
   }

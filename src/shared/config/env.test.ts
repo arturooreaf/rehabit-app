@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 beforeEach(() => {
-  // env is read once at import, so every case needs a fresh module
   vi.resetModules();
 });
 
