@@ -1,10 +1,27 @@
-const TOKEN_KEY = "token";
-
 type TokenListener = (token: string | null) => void;
+
+type AuthTabEvent = "login" | "logout";
+
+const AUTH_CHANNEL_NAME = "rehabit-auth";
 
 const listeners = new Set<TokenListener>();
 
+let accessToken: string | null = null;
+
 let sessionEpoch = 0;
+
+let authChannel: BroadcastChannel | null = null;
+
+function getAuthChannel(): BroadcastChannel | null {
+  if (authChannel === null && typeof BroadcastChannel !== "undefined") {
+    authChannel = new BroadcastChannel(AUTH_CHANNEL_NAME);
+  }
+  return authChannel;
+}
+
+function tellOtherTabs(event: AuthTabEvent): void {
+  getAuthChannel()?.postMessage(event);
+}
 
 function notifyListeners(token: string | null): void {
   for (const listener of listeners) {
@@ -13,7 +30,7 @@ function notifyListeners(token: string | null): void {
 }
 
 export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  return accessToken;
 }
 
 export function getSessionEpoch(): number {
@@ -22,21 +39,23 @@ export function getSessionEpoch(): number {
 
 export function setToken(token: string): void {
   sessionEpoch += 1;
-  localStorage.setItem(TOKEN_KEY, token);
+  accessToken = token;
   notifyListeners(token);
+  tellOtherTabs("login");
 }
 
 export function clearToken(): void {
   sessionEpoch += 1;
-  localStorage.removeItem(TOKEN_KEY);
+  accessToken = null;
   notifyListeners(null);
+  tellOtherTabs("logout");
 }
 
 export function saveRefreshedToken(token: string, epochAtStart: number): boolean {
   if (sessionEpoch !== epochAtStart) {
     return false;
   }
-  localStorage.setItem(TOKEN_KEY, token);
+  accessToken = token;
   notifyListeners(token);
   return true;
 }
@@ -48,21 +67,26 @@ export function subscribeToToken(listener: TokenListener): () => void {
   };
 }
 
-export function watchOtherTabs(): () => void {
-  function handleStorage(event: StorageEvent): void {
-    const isTokenChange = event.key === TOKEN_KEY || event.key === null;
-    if (event.storageArea !== localStorage || !isTokenChange) {
-      return;
-    }
-    const token = event.key === null ? null : event.newValue;
-    if (token === null) {
-      sessionEpoch += 1;
-    }
-    notifyListeners(token);
+export function watchOtherTabs(onLoginInOtherTab: () => void): () => void {
+  const channel = getAuthChannel();
+  if (channel === null) {
+    return () => {};
   }
 
-  window.addEventListener("storage", handleStorage);
+  function handleMessage(event: MessageEvent<unknown>): void {
+    if (event.data === "logout") {
+      sessionEpoch += 1;
+      accessToken = null;
+      notifyListeners(null);
+      return;
+    }
+    if (event.data === "login" && accessToken === null) {
+      onLoginInOtherTab();
+    }
+  }
+
+  channel.addEventListener("message", handleMessage);
   return () => {
-    window.removeEventListener("storage", handleStorage);
+    channel.removeEventListener("message", handleMessage);
   };
 }

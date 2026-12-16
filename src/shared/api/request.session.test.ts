@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request, setUnauthorizedHandler } from "@/shared/api/request";
-import { clearToken, getToken } from "@/shared/auth/token-storage";
+import { clearToken, getToken, setToken } from "@/shared/auth/token-storage";
 
 vi.mock("@/shared/config/env", () => ({
   env: { VITE_API_URL: "http://api.test" },
@@ -8,7 +8,6 @@ vi.mock("@/shared/config/env", () => ({
 
 const fetchMock = vi.fn<typeof fetch>();
 const unauthorizedMock = vi.fn();
-let storage: Map<string, string>;
 let answerRefresh: (response: Response) => void;
 
 function isRefresh(url: string | URL | Request): boolean {
@@ -20,13 +19,9 @@ function authorizationOf(init: RequestInit | undefined): string | null {
 }
 
 beforeEach(() => {
-  storage = new Map([["token", "old-access"]]);
+  clearToken();
+  setToken("old-access");
   answerRefresh = () => {};
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => storage.get(key) ?? null,
-    setItem: (key: string, value: string) => storage.set(key, value),
-    removeItem: (key: string) => storage.delete(key),
-  });
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation((url, init) => {
     if (isRefresh(url)) {

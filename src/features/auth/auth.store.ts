@@ -6,6 +6,7 @@ import {
 } from "@/features/auth/auth.service";
 import { ApiError } from "@/shared/api/api-error";
 import { refreshAccessToken } from "@/shared/api/refresh-access-token";
+import { withAuthLock } from "@/shared/auth/auth-lock";
 import { clearToken, getToken, setToken, subscribeToToken } from "@/shared/auth/token-storage";
 
 export type LoginOutcome = "ok" | "invalid_credentials" | "failed";
@@ -36,7 +37,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   },
   login: async (email, password) => {
     try {
-      setToken(await loginRequest(email, password));
+      setToken(await withAuthLock(() => loginRequest(email, password)));
       return "ok";
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
@@ -58,7 +59,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   },
   logout: () => {
     clearToken();
-    void logoutRequest();
+    void withAuthLock(() => logoutRequest());
   },
 }));
 

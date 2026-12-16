@@ -22,11 +22,6 @@ function sentInit(): RequestInit {
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
-  vi.stubGlobal("localStorage", {
-    getItem: () => "stale-access",
-    setItem: () => {},
-    removeItem: () => {},
-  });
 });
 
 afterEach(() => {

@@ -6,6 +6,7 @@ import { refreshAccessToken } from "@/shared/api/refresh-access-token";
 import {
   clearToken,
   getSessionEpoch,
+  getToken,
   saveRefreshedToken,
   setToken,
 } from "@/shared/auth/token-storage";
@@ -20,7 +21,6 @@ vi.mock("@/shared/api/refresh-access-token", () => ({
 const fetchMock = vi.fn<typeof fetch>();
 const refreshMock = vi.mocked(refreshAccessToken);
 const unauthorizedMock = vi.fn();
-let storage: Map<string, string>;
 
 function status(code: number): Response {
   return new Response(null, { status: code });
@@ -52,13 +52,9 @@ function refreshTo(token: string | null): void {
 }
 
 beforeEach(() => {
-  storage = new Map([["token", "old-access"]]);
+  clearToken();
+  setToken("old-access");
   vi.stubGlobal("fetch", fetchMock);
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => storage.get(key) ?? null,
-    setItem: (key: string, value: string) => storage.set(key, value),
-    removeItem: (key: string) => storage.delete(key),
-  });
   setUnauthorizedHandler(unauthorizedMock);
 });
 
@@ -82,7 +78,7 @@ describe("request", () => {
   });
 
   it("sends no Authorization header when there is no saved token", async () => {
-    storage.clear();
+    clearToken();
     fetchMock.mockResolvedValue(status(200));
 
     await request("/patients");
@@ -118,7 +114,7 @@ describe("request", () => {
     const response = await request("/patients");
 
     expect(response.status).toBe(500);
-    expect(storage.get("token")).toBe("new-access");
+    expect(getToken()).toBe("new-access");
     expect(unauthorizedMock).not.toHaveBeenCalled();
   });
 
@@ -130,7 +126,7 @@ describe("request", () => {
 
     expect(response.status).toBe(401);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(storage.has("token")).toBe(false);
+    expect(getToken()).toBeNull();
     expect(unauthorizedMock).toHaveBeenCalledTimes(1);
   });
 
@@ -142,12 +138,12 @@ describe("request", () => {
 
     expect(refreshMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(storage.has("token")).toBe(false);
+    expect(getToken()).toBeNull();
     expect(unauthorizedMock).toHaveBeenCalledTimes(1);
   });
 
   it("tries to refresh even when there is no saved token", async () => {
-    storage.clear();
+    clearToken();
     fetchMock.mockResolvedValueOnce(status(401)).mockResolvedValueOnce(status(200));
     refreshTo("new-access");
 
@@ -168,7 +164,7 @@ describe("request", () => {
 
     await request("/patients");
 
-    expect(storage.get("token")).toBe("login-access");
+    expect(getToken()).toBe("login-access");
     expect(unauthorizedMock).not.toHaveBeenCalled();
   });
 });
@@ -245,7 +241,7 @@ describe("request options", () => {
 
     expect(response.status).toBe(401);
     expect(refreshMock).not.toHaveBeenCalled();
-    expect(storage.get("token")).toBe("old-access");
+    expect(getToken()).toBe("old-access");
     expect(unauthorizedMock).not.toHaveBeenCalled();
   });
 });

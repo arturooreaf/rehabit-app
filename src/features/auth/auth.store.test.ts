@@ -2,17 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { login, logout, register } from "@/features/auth/auth.service";
 import { useAuthStore } from "@/features/auth/auth.store";
 import { ApiError } from "@/shared/api/api-error";
-import { getToken, saveRefreshedToken, getSessionEpoch } from "@/shared/auth/token-storage";
-
-const storage = vi.hoisted(() => {
-  const saved = new Map<string, string>([["token", "saved-access"]]);
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => saved.get(key) ?? null,
-    setItem: (key: string, value: string) => saved.set(key, value),
-    removeItem: (key: string) => saved.delete(key),
-  });
-  return saved;
-});
+import {
+  getSessionEpoch,
+  getToken,
+  saveRefreshedToken,
+  setToken,
+} from "@/shared/auth/token-storage";
 
 vi.mock("@/shared/config/env", () => ({
   env: { VITE_API_URL: "http://api.test" },
@@ -35,11 +30,26 @@ afterEach(() => {
   loginMock.mockReset();
   registerMock.mockReset();
   logoutMock.mockReset();
+  vi.unstubAllGlobals();
 });
 
+function recordAuthLocks(): string[] {
+  const lockNames: string[] = [];
+  vi.stubGlobal("navigator", {
+    locks: {
+      request: (name: string, task: () => Promise<unknown>) => {
+        lockNames.push(name);
+        return task();
+      },
+    },
+  });
+  return lockNames;
+}
+
 describe("auth store", () => {
-  it("starts with the token saved by an earlier visit", () => {
-    expect(useAuthStore.getState().token).toBe("saved-access");
+  it("starts without a token until the session is restored", () => {
+    expect(useAuthStore.getState().token).toBeNull();
+    expect(useAuthStore.getState().sessionRestore).toBe("pending");
   });
 
   it("a successful login saves the token", async () => {
@@ -53,7 +63,7 @@ describe("auth store", () => {
   });
 
   it("wrong credentials keep the current token", async () => {
-    storage.set("token", "login-access");
+    setToken("login-access");
     loginMock.mockRejectedValue(new ApiError(401, "Invalid credentials"));
 
     const outcome = await useAuthStore.getState().login("ana.ruiz@example.com", "wrong-pass");
@@ -88,8 +98,29 @@ describe("auth store", () => {
     useAuthStore.getState().logout();
 
     expect(useAuthStore.getState().token).toBeNull();
-    expect(storage.has("token")).toBe(false);
+    expect(getToken()).toBeNull();
     expect(logoutMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs in while holding the auth lock, so no refresh in another tab overwrites the new cookie", async () => {
+    const lockNames = recordAuthLocks();
+    loginMock.mockResolvedValue("login-access");
+
+    await useAuthStore.getState().login("ana.ruiz@example.com", "secret-pass");
+
+    expect(lockNames).toEqual(["rehabit-auth"]);
+  });
+
+  it("revokes the session while holding the auth lock", async () => {
+    setToken("login-access");
+    const lockNames = recordAuthLocks();
+
+    useAuthStore.getState().logout();
+
+    await vi.waitFor(() => {
+      expect(logoutMock).toHaveBeenCalledTimes(1);
+    });
+    expect(lockNames).toEqual(["rehabit-auth"]);
   });
 
   it("a new account is reported as registered", async () => {

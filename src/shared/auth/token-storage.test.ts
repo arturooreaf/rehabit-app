@@ -9,15 +9,9 @@ import {
   watchOtherTabs,
 } from "@/shared/auth/token-storage";
 
-let storage: Map<string, string>;
-let fakeLocalStorage: Pick<Storage, "getItem" | "setItem" | "removeItem">;
-let storageHandler: ((event: StorageEvent) => void) | undefined;
 const cleanups: Array<() => void> = [];
-
-function otherTabChanged(key: string | null, newValue: string | null): void {
-  const event = { key, newValue, storageArea: fakeLocalStorage } as StorageEvent;
-  storageHandler?.(event);
-}
+let otherTab: BroadcastChannel;
+let messagesSeenByOtherTab: unknown[];
 
 function listen(): Array<string | null> {
   const received: Array<string | null> = [];
@@ -26,24 +20,11 @@ function listen(): Array<string | null> {
 }
 
 beforeEach(() => {
-  storage = new Map();
-  fakeLocalStorage = {
-    getItem: (key) => storage.get(key) ?? null,
-    setItem: (key, value) => {
-      storage.set(key, value);
-    },
-    removeItem: (key) => {
-      storage.delete(key);
-    },
-  };
-  vi.stubGlobal("localStorage", fakeLocalStorage);
-  vi.stubGlobal("window", {
-    addEventListener: (_type: string, handler: (event: StorageEvent) => void) => {
-      storageHandler = handler;
-    },
-    removeEventListener: () => {
-      storageHandler = undefined;
-    },
+  clearToken();
+  otherTab = new BroadcastChannel("rehabit-auth");
+  messagesSeenByOtherTab = [];
+  otherTab.addEventListener("message", (event) => {
+    messagesSeenByOtherTab.push(event.data);
   });
 });
 
@@ -51,12 +32,24 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) {
     cleanup();
   }
+  otherTab.close();
   vi.unstubAllGlobals();
 });
 
 describe("token storage", () => {
-  it("returns null when there is no saved token", () => {
+  it("starts without a token, because nothing survives a reload", () => {
     expect(getToken()).toBeNull();
+  });
+
+  it("never writes the token to localStorage or sessionStorage", () => {
+    const setItem = vi.fn();
+    vi.stubGlobal("localStorage", { setItem });
+    vi.stubGlobal("sessionStorage", { setItem });
+
+    setToken("access-1");
+    saveRefreshedToken("access-2", getSessionEpoch());
+
+    expect(setItem).not.toHaveBeenCalled();
   });
 
   it("saves the token and tells every subscriber", () => {
@@ -121,50 +114,92 @@ describe("token storage", () => {
   });
 });
 
+describe("telling other tabs", () => {
+  it("a login tells the other tabs, without sending the token", () => {
+    setToken("access-1");
+
+    expect(messagesSeenByOtherTab).toEqual(["login"]);
+  });
+
+  it("a logout tells the other tabs", () => {
+    setToken("access-1");
+    messagesSeenByOtherTab = [];
+
+    clearToken();
+
+    expect(messagesSeenByOtherTab).toEqual(["logout"]);
+  });
+
+  it("a refreshed token stays in this tab", () => {
+    setToken("access-1");
+    messagesSeenByOtherTab = [];
+
+    saveRefreshedToken("access-2", getSessionEpoch());
+
+    expect(messagesSeenByOtherTab).toEqual([]);
+  });
+});
+
 describe("watchOtherTabs", () => {
+  let loginsInOtherTabs: number;
+
   beforeEach(() => {
-    cleanups.push(watchOtherTabs());
+    loginsInOtherTabs = 0;
+    cleanups.push(
+      watchOtherTabs(() => {
+        loginsInOtherTabs += 1;
+      }),
+    );
   });
 
-  it("a login in another tab reaches the subscribers", () => {
-    const received = listen();
-
-    otherTabChanged("token", "access-from-other-tab");
-
-    expect(received).toEqual(["access-from-other-tab"]);
-  });
-
-  it("a logout in another tab reaches the subscribers and ends the epoch", () => {
+  it("a logout in another tab clears this tab, tells the subscribers and ends the epoch", () => {
+    setToken("access-1");
     const received = listen();
     const epochBefore = getSessionEpoch();
 
-    otherTabChanged("token", null);
+    otherTab.postMessage("logout");
 
+    expect(getToken()).toBeNull();
     expect(received).toEqual([null]);
     expect(getSessionEpoch()).toBeGreaterThan(epochBefore);
   });
 
-  it("clearing all the storage in another tab counts as a logout", () => {
-    const received = listen();
+  it("a login in another tab asks this tab to restore its own session", () => {
+    otherTab.postMessage("login");
 
-    otherTabChanged(null, null);
-
-    expect(received).toEqual([null]);
+    expect(loginsInOtherTabs).toBe(1);
+    expect(getToken()).toBeNull();
   });
 
-  it("changes to other keys are ignored", () => {
+  it("a login in another tab is ignored when this tab already has a session", () => {
+    setToken("access-1");
+
+    otherTab.postMessage("login");
+
+    expect(loginsInOtherTabs).toBe(0);
+    expect(getToken()).toBe("access-1");
+  });
+
+  it("unknown messages are ignored", () => {
+    setToken("access-1");
     const received = listen();
 
-    otherTabChanged("theme", "dark");
+    otherTab.postMessage({ token: "stolen" });
+    otherTab.postMessage("theme");
 
     expect(received).toEqual([]);
+    expect(getToken()).toBe("access-1");
+    expect(loginsInOtherTabs).toBe(0);
   });
 
-  it("stops listening when the returned cleanup runs", () => {
+  it("stops listening once it is cleaned up", () => {
     for (const cleanup of cleanups.splice(0)) {
       cleanup();
     }
+    setToken("access-1");
 
-    expect(storageHandler).toBeUndefined();
+    otherTab.postMessage("logout");
+
+    expect(getToken()).toBe("access-1");
   });
 });

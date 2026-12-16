@@ -13,20 +13,15 @@ vi.mock("@/shared/config/env", () => ({
 }));
 
 const fetchMock = vi.fn<typeof fetch>();
-let storage: Map<string, string>;
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status });
 }
 
 beforeEach(() => {
-  storage = new Map([["token", "old-access"]]);
+  clearToken();
+  setToken("old-access");
   vi.stubGlobal("fetch", fetchMock);
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => storage.get(key) ?? null,
-    setItem: (key: string, value: string) => storage.set(key, value),
-    removeItem: (key: string) => storage.delete(key),
-  });
 });
 
 afterEach(() => {
@@ -47,7 +42,7 @@ describe("refreshAccessToken", () => {
   });
 
   it("restores a session when there is no saved token", async () => {
-    storage.clear();
+    clearToken();
     fetchMock.mockResolvedValue(jsonResponse(200, { token: "new-access" }));
 
     await expect(refreshAccessToken(null)).resolves.toBe("new-access");
@@ -157,7 +152,7 @@ describe("refreshAccessToken across tabs", () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { token: "new-access" }));
 
     await expect(refreshAccessToken("old-access")).resolves.toBe("new-access");
-    expect(lockNames).toEqual(["rehabit-auth-refresh"]);
+    expect(lockNames).toEqual(["rehabit-auth"]);
   });
 
   it("uses the token another tab renewed instead of calling the api", async () => {

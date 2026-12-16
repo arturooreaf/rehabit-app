@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { apiUrl } from "@/shared/api/api-url";
+import { withAuthLock } from "@/shared/auth/auth-lock";
 import { getSessionEpoch, getToken, saveRefreshedToken } from "@/shared/auth/token-storage";
 
 const RefreshResponseSchema = z.object({ token: z.string() });
@@ -42,11 +43,7 @@ async function refreshUnlessAlreadyRenewed(
 
 function refreshInOneTabAtATime(failedToken: string | null): Promise<string | null> {
   const epochAtStart = getSessionEpoch();
-  const refresh = () => refreshUnlessAlreadyRenewed(failedToken, epochAtStart);
-  if (typeof navigator === "undefined" || !navigator.locks) {
-    return refresh();
-  }
-  return navigator.locks.request("rehabit-auth-refresh", refresh);
+  return withAuthLock(() => refreshUnlessAlreadyRenewed(failedToken, epochAtStart));
 }
 
 export function refreshAccessToken(failedToken: string | null): Promise<string | null> {
