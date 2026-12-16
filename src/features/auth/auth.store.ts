@@ -12,8 +12,6 @@ export type LoginOutcome = "ok" | "invalid_credentials" | "failed";
 
 export type RegisterOutcome = "registered" | "email_taken" | "failed";
 
-// Without a saved token the refresh cookie may still hold a session, so the
-// app asks for it once before sending anyone to the login page
 export type SessionRestore = "pending" | "running" | "finished";
 
 interface AuthState {
@@ -33,14 +31,8 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       return;
     }
     set({ sessionRestore: "running" });
-    try {
-      await refreshAccessToken(null);
-    } catch {
-      // A browser that refuses the cross-tab lock leaves the user logged out
-    } finally {
-      // Anything else would keep the page on "restoring" forever
-      set({ sessionRestore: "finished" });
-    }
+    await refreshAccessToken(null).catch(() => null);
+    set({ sessionRestore: "finished" });
   },
   login: async (email, password) => {
     try {
@@ -66,15 +58,10 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   },
   logout: () => {
     clearToken();
-    // Revoke the session in the api too, or a stolen refresh cookie would keep working
     void logoutRequest();
   },
 }));
 
-// The token also changes outside the store (a refresh, an expired session,
-// another tab), so the store follows the storage instead of keeping its own copy.
-// Once a session starts or ends there is nothing left to restore: trying it
-// after a logout could race the revoke and bring the session back.
 subscribeToToken((token) => {
   useAuthStore.setState({ token, sessionRestore: "finished" });
 });

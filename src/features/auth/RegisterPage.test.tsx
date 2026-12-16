@@ -17,7 +17,6 @@ vi.mock("@/features/auth/auth.service", () => ({
 
 const registerMock = vi.mocked(register);
 
-// Stands in for the login page and shows the query it was opened with
 function LoginProbe() {
   const location = useLocation();
   return <p>Login page{location.search}</p>;

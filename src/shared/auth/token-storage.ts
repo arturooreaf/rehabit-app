@@ -4,8 +4,6 @@ type TokenListener = (token: string | null) => void;
 
 const listeners = new Set<TokenListener>();
 
-// Every login or logout starts a new epoch. Work that began in an older epoch
-// (a refresh still waiting for the api) must not write into the new session.
 let sessionEpoch = 0;
 
 function notifyListeners(token: string | null): void {
@@ -34,7 +32,6 @@ export function clearToken(): void {
   notifyListeners(null);
 }
 
-// A renewed token belongs to the same session, so it keeps the epoch
 export function saveRefreshedToken(token: string, epochAtStart: number): boolean {
   if (sessionEpoch !== epochAtStart) {
     return false;
@@ -51,8 +48,6 @@ export function subscribeToToken(listener: TokenListener): () => void {
   };
 }
 
-// The browser fires "storage" only in the other tabs, so a login or logout in
-// one tab reaches the rest through this listener
 export function watchOtherTabs(): () => void {
   function handleStorage(event: StorageEvent): void {
     const isTokenChange = event.key === TOKEN_KEY || event.key === null;

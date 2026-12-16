@@ -1,7 +1,5 @@
-// Spanish as written in Spain, the only language the app ships
 const displayLocale = "es-ES";
 
-// A wrong time would otherwise turn into NaN and silently break every total
 export function toMinutes(time: string): number {
   const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
   if (!match) {

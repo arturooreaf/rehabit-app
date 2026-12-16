@@ -22,7 +22,6 @@ vi.mock("@/shared/api/refresh-access-token", () => ({
 const refreshMock = vi.mocked(refreshAccessToken);
 let storage: Map<string, string>;
 
-// Stands in for the login page and shows where it would send the user back to
 function LoginProbe() {
   const location = useLocation();
   return <p>Login page, back to {getRedirectTarget(location.state)}</p>;
@@ -72,7 +71,6 @@ describe("RequireAuth", () => {
   });
 
   it("waits for the session restore and then shows the page", async () => {
-    // The real refresh saves what it gets, which is how the store learns the token
     let finishRefresh: () => void = () => {};
     refreshMock.mockImplementation(
       () =>

@@ -42,8 +42,6 @@ function sentHeader(callIndex: number, name: string): string | null {
   return new Headers(sentInit(callIndex).headers).get(name);
 }
 
-// The real refresh saves what it gets; the mock does the same so the
-// storage looks like it would after a real renewal
 function refreshTo(token: string | null): void {
   refreshMock.mockImplementation(async () => {
     if (token !== null) {

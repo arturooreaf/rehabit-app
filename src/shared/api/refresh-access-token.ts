@@ -29,8 +29,6 @@ async function refreshUnlessAlreadyRenewed(
   if (getSessionEpoch() !== epochAtStart) {
     return null;
   }
-  // Another tab may have renewed the token while this one waited for the lock;
-  // asking again would send a refresh cookie the api has already rotated
   const storedToken = getToken();
   if (storedToken !== null && storedToken !== failedToken) {
     return storedToken;
@@ -51,12 +49,6 @@ function refreshInOneTabAtATime(failedToken: string | null): Promise<string | nu
   return navigator.locks.request("rehabit-auth-refresh", refresh);
 }
 
-// The api rotates the refresh token on every call, so two refreshes at once
-// would send the same old token twice and the api would revoke the session.
-// Every caller in this tab shares the refresh that is already running, and
-// the Web Locks api keeps other tabs from refreshing at the same time.
-// A refresh from an ended session resolves to null, so a caller from a newer
-// session must not join it or that null would end the newer session as well.
 export function refreshAccessToken(failedToken: string | null): Promise<string | null> {
   const epoch = getSessionEpoch();
   if (refreshInFlight?.epoch === epoch) {
