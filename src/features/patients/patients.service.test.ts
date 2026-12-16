@@ -24,7 +24,7 @@ afterEach(() => {
 
 describe("getPatients", () => {
   it("returns the patients the api sends in camelCase", async () => {
-    const apiPatient = { id: 1, name: "Lucía Ferrer", age: 34, diagnosis: null, owner_id: 7 };
+    const apiPatient = { id: 1, name: "Lucía Ferrer", age: 34, diagnosis: null, ownerId: 7 };
     fetchMock.mockResolvedValue(new Response(JSON.stringify([apiPatient]), { status: 200 }));
 
     await expect(getPatients()).resolves.toEqual([

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PatientSchema } from "@/features/patients/patients.schemas";
 
-const apiPatient = { id: 1, name: "Lucía Ferrer", age: 34, diagnosis: null, owner_id: 7 };
+const apiPatient = { id: 1, name: "Lucía Ferrer", age: 34, diagnosis: null, ownerId: 7 };
 
 describe("PatientSchema", () => {
-  it("renames owner_id to ownerId", () => {
+  it("accepts a patient as the api sends it", () => {
     expect(PatientSchema.parse(apiPatient)).toEqual({
       id: 1,
       name: "Lucía Ferrer",
@@ -18,6 +18,11 @@ describe("PatientSchema", () => {
     expect(PatientSchema.parse({ ...apiPatient, age: 0 }).age).toBe(0);
   });
 
+  it("rejects the old snake_case owner_id", () => {
+    const { ownerId, ...withoutOwnerId } = apiPatient;
+    expect(PatientSchema.safeParse({ ...withoutOwnerId, owner_id: ownerId }).success).toBe(false);
+  });
+
   it("rejects a negative age", () => {
     expect(PatientSchema.safeParse({ ...apiPatient, age: -1 }).success).toBe(false);
   });
@@ -27,6 +32,6 @@ describe("PatientSchema", () => {
   });
 
   it("rejects a patient without an owner", () => {
-    expect(PatientSchema.safeParse({ ...apiPatient, owner_id: null }).success).toBe(false);
+    expect(PatientSchema.safeParse({ ...apiPatient, ownerId: null }).success).toBe(false);
   });
 });
