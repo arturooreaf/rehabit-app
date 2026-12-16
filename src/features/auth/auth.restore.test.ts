@@ -13,8 +13,6 @@ vi.mock("@/shared/api/refresh-access-token", () => ({
 const refreshMock = vi.mocked(refreshAccessToken);
 let storage: Map<string, string>;
 
-// The store reads the saved token when it is created, so every test loads a
-// fresh copy after preparing the storage
 async function loadStore() {
   vi.resetModules();
   const { useAuthStore } = await import("@/features/auth/auth.store");

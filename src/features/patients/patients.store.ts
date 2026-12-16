@@ -13,8 +13,6 @@ interface PatientState {
   reset: () => void;
 }
 
-// Only the latest load may write: an older one that answers late, or one still
-// waiting when the session ends, must not bring stale or another user's patients back
 let latestRequestId = 0;
 
 export const usePatientStore = create<PatientState>()((set) => ({

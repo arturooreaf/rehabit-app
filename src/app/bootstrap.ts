@@ -6,8 +6,6 @@ import { subscribeToToken, watchOtherTabs } from "@/shared/auth/token-storage";
 
 type AppRouter = Pick<ReturnType<typeof createBrowserRouter>, "navigate" | "state">;
 
-// shared and the features cannot know each other, so the app wires what has to
-// happen when a session ends: here and in other tabs, by logout or by a 401
 export function bootstrap(router: AppRouter): () => void {
   const stopWatchingOtherTabs = watchOtherTabs();
 

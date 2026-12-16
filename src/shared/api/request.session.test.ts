@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request, setUnauthorizedHandler } from "@/shared/api/request";
 import { clearToken, getToken } from "@/shared/auth/token-storage";
 
-// request and the real refresh together, to check how they share the session
-
 vi.mock("@/shared/config/env", () => ({
   env: { VITE_API_URL: "http://api.test" },
 }));

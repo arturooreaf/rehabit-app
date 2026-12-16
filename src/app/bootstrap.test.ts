@@ -11,7 +11,6 @@ vi.mock("@/shared/config/env", () => ({
   env: { VITE_API_URL: "http://api.test" },
 }));
 
-// The auth store reads the saved token as soon as it is imported
 const { storage, fakeLocalStorage } = vi.hoisted(() => {
   const saved = new Map<string, string>();
   const fake: Pick<Storage, "getItem" | "setItem" | "removeItem"> = {

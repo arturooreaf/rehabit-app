@@ -5,15 +5,10 @@ import { refreshAccessToken } from "@/shared/api/refresh-access-token";
 import { clearToken, getSessionEpoch, getToken } from "@/shared/auth/token-storage";
 
 export interface RequestOptions extends Omit<RequestInit, "body"> {
-  // The auth endpoints answer 401 for wrong credentials, which must not be
-  // taken for an expired session, and they have no token to send yet
   auth?: boolean;
-  // Sent as json, so callers cannot forget the Content-Type
   body?: unknown;
 }
 
-// shared does not know the app routes, so the app decides where an ended
-// session goes
 let handleUnauthorized: () => void = () => {};
 
 export function setUnauthorizedHandler(handler: () => void): void {
@@ -53,7 +48,6 @@ export async function request(path: string, options: RequestOptions = {}): Promi
     return response;
   }
 
-  // The access token lasts 15 minutes: renew it once and repeat the request
   const newToken = await refreshAccessToken(sentToken);
   if (newToken) {
     const retried = await sendWithToken(path, init, newToken);
@@ -62,7 +56,6 @@ export async function request(path: string, options: RequestOptions = {}): Promi
     }
   }
 
-  // A logout or a new login happened meanwhile: that session is not ours to end
   if (getSessionEpoch() === epochAtStart) {
     clearToken();
     handleUnauthorized();
@@ -70,7 +63,6 @@ export async function request(path: string, options: RequestOptions = {}): Promi
   return response;
 }
 
-// Anything the api sends is unknown until the schema accepts it
 export async function requestJson<T>(
   path: string,
   schema: z.ZodType<T>,

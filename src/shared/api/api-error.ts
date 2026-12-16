@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-// The api answers errors as { code, message }; older endpoints still send { error }.
-// Each field is read on its own so one malformed field does not hide the others,
-// and an empty string is no message at all
 const ErrorBodySchema = z.object({
   code: z.string().min(1).optional().catch(undefined),
   message: z.string().min(1).optional().catch(undefined),
@@ -22,13 +19,7 @@ export class ApiError extends Error {
 
   static async fromResponse(response: Response): Promise<ApiError> {
     const fallbackMessage = response.statusText || `Request failed with status ${response.status}`;
-    let body: unknown = null;
-    try {
-      body = await response.json();
-    } catch {
-      // An empty or non-json body (a 401 from an ended session, a proxy page)
-      // still has a status worth reporting
-    }
+    const body: unknown = await response.json().catch(() => null);
     const parsed = ErrorBodySchema.safeParse(body);
     if (!parsed.success) {
       return new ApiError(response.status, fallbackMessage);
