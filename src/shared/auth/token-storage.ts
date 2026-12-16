@@ -4,6 +4,8 @@ type AuthTabEvent = "login" | "logout";
 
 const AUTH_CHANNEL_NAME = "rehabit-auth";
 
+const TOKEN_KEY_OF_OLDER_VERSIONS = "token";
+
 const listeners = new Set<TokenListener>();
 
 let accessToken: string | null = null;
@@ -89,4 +91,13 @@ export function watchOtherTabs(onLoginInOtherTab: () => void): () => void {
   return () => {
     channel.removeEventListener("message", handleMessage);
   };
+}
+
+export function removeTokenLeftByOlderVersions(): boolean {
+  try {
+    localStorage.removeItem(TOKEN_KEY_OF_OLDER_VERSIONS);
+    return true;
+  } catch {
+    return false;
+  }
 }
