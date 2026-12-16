@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { Activity } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface AuthLayoutProps {
   children: ReactNode;
 }
 
 export function AuthLayout({ children }: AuthLayoutProps) {
+  const { t } = useTranslation();
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-muted/40 px-4 py-10">
       <div
@@ -18,16 +20,16 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       />
 
       <div className="relative flex w-full max-w-md flex-col items-center gap-6">
-        <div className="flex items-center gap-2 text-xl font-bold text-primary animate-in fade-in duration-500">
+        <div className="flex items-center gap-2 text-xl font-bold text-primary motion-safe:animate-in fade-in duration-500">
           <Activity className="size-6" />
-          Rehabit
+          {t("appName")}
         </div>
 
-        <main className="flex w-full justify-center rounded-2xl border bg-card p-8 shadow-sm animate-in fade-in zoom-in-95 duration-500 sm:p-10">
+        <main className="flex w-full justify-center rounded-2xl border bg-card p-8 shadow-sm motion-safe:animate-in fade-in zoom-in-95 duration-500 sm:p-10">
           {children}
         </main>
 
-        <p className="text-xs text-muted-foreground">The schedule for your physiotherapy clinic</p>
+        <p className="text-xs text-muted-foreground">{t("tagline")}</p>
       </div>
     </div>
   );

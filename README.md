@@ -104,16 +104,17 @@ Open `http://localhost:5173`.
 
 ## Scripts
 
-| Command             | What it does                              |
-| ------------------- | ----------------------------------------- |
-| `npm run dev`       | Dev server on port 5173                   |
-| `npm run build`     | Typecheck and production build in `dist/` |
-| `npm run preview`   | Serve the production build locally        |
-| `npm run lint`      | ESLint                                    |
-| `npm run format`    | Prettier                                  |
-| `npm run typecheck` | TypeScript                                |
-| `npm test`          | Vitest                                    |
-| `npm run verify`    | Format check, lint, typecheck and tests   |
+| Command                 | What it does                                         |
+| ----------------------- | ---------------------------------------------------- |
+| `npm run dev`           | Dev server on port 5173                              |
+| `npm run build`         | Typecheck and production build in `dist/`            |
+| `npm run preview`       | Serve the production build locally                   |
+| `npm run lint`          | ESLint                                               |
+| `npm run format`        | Prettier                                             |
+| `npm run typecheck`     | TypeScript                                           |
+| `npm test`              | Vitest                                               |
+| `npm run test:coverage` | Vitest with a coverage report and minimum thresholds |
+| `npm run verify`        | Format check, lint, typecheck and tests              |
 
 ## Documentation
 

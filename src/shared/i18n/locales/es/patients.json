@@ -1,0 +1,14 @@
+{
+  "pageTitle": "Pacientes · Rehabit",
+  "heading": "Pacientes",
+  "subheading": "Los pacientes que estás tratando",
+  "count_one": "{{count}} paciente",
+  "count_other": "{{count}} pacientes",
+  "loadError": "No se han podido cargar los pacientes",
+  "empty": "Todavía no tienes pacientes",
+  "columns": {
+    "name": "Nombre",
+    "age": "Edad",
+    "diagnosis": "Diagnóstico"
+  }
+}

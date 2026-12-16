@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/features/auth/auth.store";
 import { Button } from "@/shared/components/ui/button";
@@ -6,7 +7,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { AuthLayout } from "@/shared/layouts/AuthLayout";
 
-function RegisterPage() {
+export function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -14,6 +15,7 @@ function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const register = useAuthStore((state) => state.register);
   const navigate = useNavigate();
+  const { t } = useTranslation(["auth", "common"]);
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -24,23 +26,23 @@ function RegisterPage() {
     if (outcome === "registered") {
       navigate("/login?registered=1");
     } else if (outcome === "email_taken") {
-      setErrorMessage("This email is already registered");
+      setErrorMessage(t("register.emailTaken"));
     } else {
-      setErrorMessage("Something went wrong. Please try again later");
+      setErrorMessage(t("common:genericError"));
     }
   }
 
   return (
     <AuthLayout>
-      <title>Create account · Rehabit</title>
+      <title>{t("register.pageTitle")}</title>
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <div className="flex flex-col gap-1 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both">
-          <h1 className="text-3xl font-bold tracking-tight">Create your account</h1>
-          <p className="text-sm text-muted-foreground">Start organizing your clinic</p>
+        <div className="flex flex-col gap-1 motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both">
+          <h1 className="text-3xl font-bold tracking-tight">{t("register.heading")}</h1>
+          <p className="text-sm text-muted-foreground">{t("register.subheading")}</p>
         </div>
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-100">
-            <Label htmlFor="name">Name</Label>
+          <div className="flex flex-col gap-2 motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-100">
+            <Label htmlFor="name">{t("fields.name")}</Label>
             <Input
               id="name"
               type="text"
@@ -50,8 +52,8 @@ function RegisterPage() {
               onChange={(e) => setName(e.target.value)}
             />
           </div>
-          <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-150">
-            <Label htmlFor="email">Email</Label>
+          <div className="flex flex-col gap-2 motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-150">
+            <Label htmlFor="email">{t("fields.email")}</Label>
             <Input
               id="email"
               type="email"
@@ -61,8 +63,8 @@ function RegisterPage() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-200">
-            <Label htmlFor="password">Password</Label>
+          <div className="flex flex-col gap-2 motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-200">
+            <Label htmlFor="password">{t("fields.password")}</Label>
             <Input
               id="password"
               type="password"
@@ -75,9 +77,9 @@ function RegisterPage() {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-300"
+            className="motion-safe:animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both delay-300"
           >
-            {isSubmitting ? "Creating account..." : "Create account"}
+            {isSubmitting ? t("register.submitting") : t("register.submit")}
           </Button>
 
           {errorMessage && (
@@ -87,14 +89,12 @@ function RegisterPage() {
           )}
         </form>
         <p className="text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
+          {t("register.haveAccount")}{" "}
           <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">
-            Log in
+            {t("register.goToLogin")}
           </Link>
         </p>
       </div>
     </AuthLayout>
   );
 }
-
-export default RegisterPage;

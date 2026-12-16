@@ -96,7 +96,7 @@ src/
 │   ├── components/        propios + ui/ (shadcn), ErrorBoundary, NotFoundPage
 │   ├── lib/               funciones puras (+ tests)
 │   ├── hooks/
-│   └── i18n/              config.ts, locales/es/*.json
+│   └── i18n/              index.ts, i18next.d.ts, locales/es/*.json
 │
 └── test/                  setup.ts, fetch-stub.ts, msw/
 ```
@@ -818,21 +818,25 @@ export const PAGES: Page[] = [
   {
     path: "/login",
     titleKey: "auth:login.title",
-    component: lazy(() => import("@/features/auth/ui/LoginPage")),
+    component: lazy(() =>
+      import("@/features/auth/ui/LoginPage").then((m) => ({ default: m.LoginPage })),
+    ),
     steps: ["signed_out"],
     usesAppLayout: false,
   },
   {
     path: "/",
     titleKey: "exercises:title",
-    component: lazy(() => import("@/features/exercises/ui/ExercisesPage")),
+    component: lazy(() =>
+      import("@/features/exercises/ui/ExercisesPage").then((m) => ({ default: m.ExercisesPage })),
+    ),
     steps: ["signed_in"],
     usesAppLayout: true,
   },
 ];
 ```
 
-(Con `lazy()`, cada página se exporta con `export default`. Importar una página interna de una feature desde `app/router/` es la **única excepción** permitida a la regla del `index.ts`; configúrala así en el linter.)
+(Las páginas se exportan con nombre, como el resto de componentes; `lazy()` necesita un `default`, así que el `.then()` lo construye. Importar una página interna de una feature desde `app/router/` es la **única excepción** permitida a la regla del `index.ts`; configúrala así en el linter.)
 
 ```tsx
 // src/app/router/router.tsx

@@ -1,13 +1,14 @@
 import { z } from "zod";
-import { env } from "@/shared/config/env";
+import { apiUrl } from "@/shared/api/api-url";
+import { getSessionEpoch, getToken, saveRefreshedToken } from "@/shared/auth/token-storage";
 
 const RefreshResponseSchema = z.object({ token: z.string() });
 
-let refreshInFlight: Promise<string | null> | null = null;
+let refreshInFlight: { epoch: number; promise: Promise<string | null> } | null = null;
 
 async function requestNewAccessToken(): Promise<string | null> {
   try {
-    const response = await fetch(`${env.VITE_API_URL}/auth/refresh`, {
+    const response = await fetch(apiUrl("/auth/refresh"), {
       method: "POST",
       credentials: "include",
     });
@@ -21,14 +22,51 @@ async function requestNewAccessToken(): Promise<string | null> {
   }
 }
 
+async function refreshUnlessAlreadyRenewed(
+  failedToken: string | null,
+  epochAtStart: number,
+): Promise<string | null> {
+  if (getSessionEpoch() !== epochAtStart) {
+    return null;
+  }
+  // Another tab may have renewed the token while this one waited for the lock;
+  // asking again would send a refresh cookie the api has already rotated
+  const storedToken = getToken();
+  if (storedToken !== null && storedToken !== failedToken) {
+    return storedToken;
+  }
+  const newToken = await requestNewAccessToken();
+  if (newToken === null || !saveRefreshedToken(newToken, epochAtStart)) {
+    return null;
+  }
+  return newToken;
+}
+
+function refreshInOneTabAtATime(failedToken: string | null): Promise<string | null> {
+  const epochAtStart = getSessionEpoch();
+  const refresh = () => refreshUnlessAlreadyRenewed(failedToken, epochAtStart);
+  if (typeof navigator === "undefined" || !navigator.locks) {
+    return refresh();
+  }
+  return navigator.locks.request("rehabit-auth-refresh", refresh);
+}
+
 // The api rotates the refresh token on every call, so two refreshes at once
 // would send the same old token twice and the api would revoke the session.
-// Every caller shares the refresh that is already running.
-export function refreshAccessToken(): Promise<string | null> {
-  if (!refreshInFlight) {
-    refreshInFlight = requestNewAccessToken().finally(() => {
-      refreshInFlight = null;
-    });
+// Every caller in this tab shares the refresh that is already running, and
+// the Web Locks api keeps other tabs from refreshing at the same time.
+// A refresh from an ended session resolves to null, so a caller from a newer
+// session must not join it or that null would end the newer session as well.
+export function refreshAccessToken(failedToken: string | null): Promise<string | null> {
+  const epoch = getSessionEpoch();
+  if (refreshInFlight?.epoch === epoch) {
+    return refreshInFlight.promise;
   }
-  return refreshInFlight;
+  const promise = refreshInOneTabAtATime(failedToken).finally(() => {
+    if (refreshInFlight?.promise === promise) {
+      refreshInFlight = null;
+    }
+  });
+  refreshInFlight = { epoch, promise };
+  return promise;
 }
