@@ -3,11 +3,17 @@ import { usePatientStore } from "@/features/patients/patients.store";
 import { useScheduleStore } from "@/features/schedule/schedule.store";
 import { refreshAccessToken } from "@/shared/api/refresh-access-token";
 import { setUnauthorizedHandler } from "@/shared/api/request";
-import { subscribeToToken, watchOtherTabs } from "@/shared/auth/token-storage";
+import {
+  removeTokenLeftByOlderVersions,
+  subscribeToToken,
+  watchOtherTabs,
+} from "@/shared/auth/token-storage";
 
 type AppRouter = Pick<ReturnType<typeof createBrowserRouter>, "navigate" | "state">;
 
 export function bootstrap(router: AppRouter): () => void {
+  removeTokenLeftByOlderVersions();
+
   const stopWatchingOtherTabs = watchOtherTabs(() => {
     void refreshAccessToken(null);
   });

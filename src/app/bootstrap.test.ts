@@ -53,6 +53,15 @@ afterEach(() => {
 });
 
 describe("bootstrap", () => {
+  it("removes the token an older version left in localStorage", () => {
+    const removedKeys: string[] = [];
+    vi.stubGlobal("localStorage", { removeItem: (key: string) => removedKeys.push(key) });
+
+    stop = bootstrap(createRouter());
+
+    expect(removedKeys).toEqual(["token"]);
+  });
+
   it("forgets the patients and the schedule on logout", () => {
     stop = bootstrap(createRouter());
 

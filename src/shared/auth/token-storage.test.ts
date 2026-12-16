@@ -5,6 +5,7 @@ import {
   getToken,
   saveRefreshedToken,
   setToken,
+  removeTokenLeftByOlderVersions,
   subscribeToToken,
   watchOtherTabs,
 } from "@/shared/auth/token-storage";
@@ -201,5 +202,37 @@ describe("watchOtherTabs", () => {
     otherTab.postMessage("logout");
 
     expect(getToken()).toBe("access-1");
+  });
+});
+
+describe("removeTokenLeftByOlderVersions", () => {
+  it("deletes the token an older version saved in localStorage", () => {
+    const saved = new Map([
+      ["token", "old-version-access"],
+      ["theme", "dark"],
+    ]);
+    vi.stubGlobal("localStorage", { removeItem: (key: string) => saved.delete(key) });
+
+    expect(removeTokenLeftByOlderVersions()).toBe(true);
+    expect(saved.has("token")).toBe(false);
+    expect(saved.get("theme")).toBe("dark");
+  });
+
+  it("does not break the app when the browser blocks localStorage", () => {
+    vi.stubGlobal("localStorage", {
+      removeItem: () => {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      },
+    });
+
+    expect(removeTokenLeftByOlderVersions()).toBe(false);
+  });
+
+  it("never brings the old token into memory", () => {
+    vi.stubGlobal("localStorage", { removeItem: () => undefined, getItem: () => "old" });
+
+    removeTokenLeftByOlderVersions();
+
+    expect(getToken()).toBeNull();
   });
 });
