@@ -10,7 +10,7 @@ import {
   SidebarContent,
   SidebarFooter,
 } from "@/shared/components/ui/sidebar";
-import { Activity, CalendarDays } from "lucide-react";
+import { Activity, CalendarDays, Users } from "lucide-react";
 import { useAuthStore } from "@/features/auth/auth.store";
 import { LogOut } from "lucide-react";
 interface AppLayoutProps {
@@ -43,6 +43,14 @@ export function AppLayout({ children }: AppLayoutProps) {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link to="/patients">
+                  <Users></Users>
+                  Patients
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
@@ -52,7 +60,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           </SidebarMenuButton>
         </SidebarFooter>
       </Sidebar>
-      <main>{children}</main>
+      <main className="flex-1">{children}</main>
     </SidebarProvider>
   );
 }

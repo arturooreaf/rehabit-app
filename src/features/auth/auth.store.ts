@@ -2,6 +2,7 @@ import { create } from "zustand";
 import {
   EmailAlreadyRegisteredError,
   login as loginRequest,
+  logout as logoutRequest,
   register as registerRequest,
 } from "@/features/auth/auth.service";
 
@@ -15,11 +16,12 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>()((set) => ({
-  token: null,
+  token: localStorage.getItem("token"),
   login: async (email, password) => {
     try {
       const result = await loginRequest(email, password);
       set({ token: result.token });
+      localStorage.setItem("token", result.token);
       return true;
     } catch {
       return false;
@@ -38,5 +40,8 @@ export const useAuthStore = create<AuthState>()((set) => ({
   },
   logout: () => {
     set({ token: null });
+    localStorage.removeItem("token");
+    // Revoke the session in the api too, or a stolen refresh cookie would keep working
+    void logoutRequest();
   },
 }));
