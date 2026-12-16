@@ -11,23 +11,8 @@ vi.mock("@/shared/config/env", () => ({
   env: { VITE_API_URL: "http://api.test" },
 }));
 
-const { storage, fakeLocalStorage } = vi.hoisted(() => {
-  const saved = new Map<string, string>();
-  const fake: Pick<Storage, "getItem" | "setItem" | "removeItem"> = {
-    getItem: (key) => saved.get(key) ?? null,
-    setItem: (key, value) => {
-      saved.set(key, value);
-    },
-    removeItem: (key) => {
-      saved.delete(key);
-    },
-  };
-  vi.stubGlobal("localStorage", fake);
-  return { storage: saved, fakeLocalStorage: fake };
-});
-
 const fetchMock = vi.fn<typeof fetch>();
-let storageHandler: ((event: StorageEvent) => void) | undefined;
+let otherTab: BroadcastChannel;
 let stop: () => void;
 
 const patient = { id: 1, name: "Lucía Ferrer", age: 34, diagnosis: null, ownerId: 7 };
@@ -41,18 +26,10 @@ function createRouter() {
 }
 
 beforeEach(() => {
-  storage.clear();
-  storage.set("token", "old-access");
-  vi.stubGlobal("localStorage", fakeLocalStorage);
+  clearToken();
+  setToken("old-access");
+  otherTab = new BroadcastChannel("rehabit-auth");
   vi.stubGlobal("fetch", fetchMock);
-  vi.stubGlobal("window", {
-    addEventListener: (_type: string, handler: (event: StorageEvent) => void) => {
-      storageHandler = handler;
-    },
-    removeEventListener: () => {
-      storageHandler = undefined;
-    },
-  });
   usePatientStore.setState({ patients: [patient] });
   useScheduleStore.setState({
     appointments: [
@@ -70,6 +47,7 @@ beforeEach(() => {
 
 afterEach(() => {
   stop();
+  otherTab.close();
   fetchMock.mockReset();
   vi.unstubAllGlobals();
 });
@@ -109,28 +87,29 @@ describe("bootstrap", () => {
 
   it("a logout in another tab clears this tab too", () => {
     stop = bootstrap(createRouter());
-    storage.delete("token");
 
-    storageHandler?.({
-      key: "token",
-      newValue: null,
-      storageArea: fakeLocalStorage,
-    } as StorageEvent);
+    otherTab.postMessage("logout");
 
+    expect(getToken()).toBeNull();
     expect(useAuthStore.getState().token).toBeNull();
     expect(usePatientStore.getState().patients).toEqual([]);
   });
 
-  it("a login in another tab reaches this tab", () => {
+  it("a login in another tab makes this tab restore its own session with the cookie", async () => {
     stop = bootstrap(createRouter());
-    storage.set("token", "other-tab-access");
+    clearToken();
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ token: "this-tab-access" }), { status: 200 }),
+    );
 
-    storageHandler?.({
-      key: "token",
-      newValue: "other-tab-access",
-      storageArea: fakeLocalStorage,
-    } as StorageEvent);
+    otherTab.postMessage("login");
 
-    expect(useAuthStore.getState().token).toBe("other-tab-access");
+    await vi.waitFor(() => {
+      expect(useAuthStore.getState().token).toBe("this-tab-access");
+    });
+    expect(fetchMock).toHaveBeenCalledWith("http://api.test/auth/refresh", {
+      method: "POST",
+      credentials: "include",
+    });
   });
 });

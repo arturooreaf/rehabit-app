@@ -13,7 +13,12 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: "unit", environment: "node", include: ["src/**/*.test.ts"] },
+        test: {
+          name: "unit",
+          environment: "node",
+          include: ["src/**/*.test.ts"],
+          setupFiles: ["src/test/setup-broadcast-channel.ts"],
+        },
       },
       {
         extends: true,
@@ -21,7 +26,7 @@ export default defineConfig({
           name: "components",
           environment: "jsdom",
           include: ["src/**/*.test.tsx"],
-          setupFiles: ["src/test/setup-dom.ts"],
+          setupFiles: ["src/test/setup-broadcast-channel.ts", "src/test/setup-dom.ts"],
         },
       },
     ],

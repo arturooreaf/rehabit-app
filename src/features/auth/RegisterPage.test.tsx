@@ -41,13 +41,7 @@ async function submitRegister(): Promise<void> {
   await user.click(screen.getByRole("button", { name: "Crear cuenta" }));
 }
 
-beforeEach(() => {
-  vi.stubGlobal("localStorage", {
-    getItem: () => null,
-    setItem: () => {},
-    removeItem: () => {},
-  });
-});
+beforeEach(() => {});
 
 afterEach(() => {
   registerMock.mockReset();

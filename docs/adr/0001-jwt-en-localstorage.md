@@ -1,6 +1,6 @@
 # 0001 · El JWT se guarda en `localStorage`
 
-**Fecha:** 2026-12-03 · **Estado:** aceptada
+**Fecha:** 2026-12-03 · **Estado:** sustituida por [0002](0002-token-en-memoria.md) el 2026-12-16
 
 ## Contexto
 

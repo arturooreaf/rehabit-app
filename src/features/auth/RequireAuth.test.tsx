@@ -5,7 +5,7 @@ import { RequireAuth } from "@/features/auth/RequireAuth";
 import { useAuthStore } from "@/features/auth/auth.store";
 import { getRedirectTarget } from "@/features/auth/redirect-target";
 import { refreshAccessToken } from "@/shared/api/refresh-access-token";
-import { getSessionEpoch, saveRefreshedToken } from "@/shared/auth/token-storage";
+import { clearToken, getSessionEpoch, saveRefreshedToken } from "@/shared/auth/token-storage";
 
 vi.mock("@/shared/config/env", () => ({
   env: { VITE_API_URL: "http://api.test" },
@@ -20,7 +20,6 @@ vi.mock("@/shared/api/refresh-access-token", () => ({
 }));
 
 const refreshMock = vi.mocked(refreshAccessToken);
-let storage: Map<string, string>;
 
 function LoginProbe() {
   const location = useLocation();
@@ -46,12 +45,7 @@ function renderGuard(path: string): void {
 }
 
 beforeEach(() => {
-  storage = new Map();
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => storage.get(key) ?? null,
-    setItem: (key: string, value: string) => storage.set(key, value),
-    removeItem: (key: string) => storage.delete(key),
-  });
+  clearToken();
   useAuthStore.setState({ token: null, sessionRestore: "pending" });
 });
 

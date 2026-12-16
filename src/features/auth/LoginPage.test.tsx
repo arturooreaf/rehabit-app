@@ -6,6 +6,7 @@ import { LoginPage } from "@/features/auth/LoginPage";
 import { login } from "@/features/auth/auth.service";
 import { useAuthStore } from "@/features/auth/auth.store";
 import { ApiError } from "@/shared/api/api-error";
+import { clearToken, getToken } from "@/shared/auth/token-storage";
 
 vi.mock("@/shared/config/env", () => ({
   env: { VITE_API_URL: "http://api.test" },
@@ -17,7 +18,6 @@ vi.mock("@/features/auth/auth.service", () => ({
 }));
 
 const loginMock = vi.mocked(login);
-let storage: Map<string, string>;
 
 function renderLogin(entry: InitialEntry = "/login"): void {
   render(
@@ -39,12 +39,7 @@ async function submitLogin(email: string, password: string): Promise<void> {
 }
 
 beforeEach(() => {
-  storage = new Map();
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => storage.get(key) ?? null,
-    setItem: (key: string, value: string) => storage.set(key, value),
-    removeItem: (key: string) => storage.delete(key),
-  });
+  clearToken();
   useAuthStore.setState({ token: null, sessionRestore: "finished" });
 });
 
@@ -62,7 +57,7 @@ describe("LoginPage", () => {
 
     expect(await screen.findByText("Schedule page")).toBeInTheDocument();
     expect(loginMock).toHaveBeenCalledWith("lucia.ferrer@example.com", "correct horse");
-    expect(storage.get("token")).toBe("access-1");
+    expect(getToken()).toBe("access-1");
   });
 
   it("sends the user back to the page that asked for the login", async () => {
@@ -84,7 +79,7 @@ describe("LoginPage", () => {
       "El correo o la contraseña no son correctos",
     );
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeEnabled();
-    expect(storage.has("token")).toBe(false);
+    expect(getToken()).toBeNull();
   });
 
   it("marks both fields as wrong and links them to the message on a 401", async () => {

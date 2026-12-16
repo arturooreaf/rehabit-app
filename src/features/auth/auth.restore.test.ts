@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { refreshAccessToken } from "@/shared/api/refresh-access-token";
+import { clearToken } from "@/shared/auth/token-storage";
 
 vi.mock("@/features/auth/auth.service", () => ({
   login: vi.fn(),
@@ -11,7 +12,6 @@ vi.mock("@/shared/api/refresh-access-token", () => ({
 }));
 
 const refreshMock = vi.mocked(refreshAccessToken);
-let storage: Map<string, string>;
 
 async function loadStore() {
   vi.resetModules();
@@ -20,12 +20,7 @@ async function loadStore() {
 }
 
 beforeEach(() => {
-  storage = new Map();
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => storage.get(key) ?? null,
-    setItem: (key: string, value: string) => storage.set(key, value),
-    removeItem: (key: string) => storage.delete(key),
-  });
+  clearToken();
 });
 
 afterEach(() => {
@@ -34,14 +29,11 @@ afterEach(() => {
 });
 
 describe("session restore", () => {
-  it("is not needed when a token was saved by an earlier visit", async () => {
-    storage.set("token", "saved-access");
+  it("is needed on every page load, because the token does not survive a reload", async () => {
     const useAuthStore = await loadStore();
 
-    await useAuthStore.getState().restoreSession();
-
-    expect(useAuthStore.getState().sessionRestore).toBe("finished");
-    expect(refreshMock).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().token).toBeNull();
+    expect(useAuthStore.getState().sessionRestore).toBe("pending");
   });
 
   it("asks the api for the session when there is no saved token", async () => {
@@ -92,7 +84,6 @@ describe("session restore", () => {
   });
 
   it("is not tried after a logout", async () => {
-    storage.set("token", "saved-access");
     const useAuthStore = await loadStore();
 
     useAuthStore.getState().logout();

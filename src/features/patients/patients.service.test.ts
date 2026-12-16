@@ -10,11 +10,6 @@ const fetchMock = vi.fn<typeof fetch>();
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
-  vi.stubGlobal("localStorage", {
-    getItem: () => "access-1",
-    setItem: () => {},
-    removeItem: () => {},
-  });
 });
 
 afterEach(() => {

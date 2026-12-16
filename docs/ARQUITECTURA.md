@@ -208,16 +208,16 @@ El frontend **traduce el `code`**; no enseña el `message` a la persona usuaria.
 
 ## 6. Sesión y rutas
 
-> ⚠️ **Cambio (2026-12-03):** el JWT se guarda en `localStorage`, no solo en memoria. Ver [ADR 0001](adr/0001-jwt-en-localstorage.md). Lo que esta sección dice de la cookie `httpOnly` queda como mejora futura.
+> **Decisión vigente:** el access token vive solo en memoria y la sesión se restaura con la cookie `httpOnly` al cargar. Ver [ADR 0002](adr/0002-token-en-memoria.md), que sustituye al [0001](adr/0001-jwt-en-localstorage.md).
 
 **En una frase:** la sesión es una máquina de estados (`step`) y cada página dice en qué estados se puede ver.
 
 ### 6.1 Tokens
 
-| Token                          | Dónde vive                        | Por qué                                   |
-| ------------------------------ | --------------------------------- | ----------------------------------------- |
-| **Access token** (vida corta)  | **En memoria** (store de Zustand) | Si hubiera XSS, no está en `localStorage` |
-| **Refresh token** (vida larga) | **Cookie `httpOnly`** del backend | El JavaScript no puede leerla             |
+| Token                          | Dónde vive                                      | Por qué                                   |
+| ------------------------------ | ----------------------------------------------- | ----------------------------------------- |
+| **Access token** (vida corta)  | **En memoria** (`shared/auth/token-storage.ts`) | Si hubiera XSS, no está en `localStorage` |
+| **Refresh token** (vida larga) | **Cookie `httpOnly`** del backend               | El JavaScript no puede leerla             |
 
 - **Al arrancar**, `restoreSession()` llama a `POST /auth/refresh`; la cookie va sola. Si hay sesión, no vuelve a pedir login.
 - **Si llega un 401**, `renewAccessToken()` renueva el token. Si fallan 5 peticiones a la vez, **solo se hace una renovación** (`renewalInFlight`).
